@@ -17,3 +17,13 @@ Each local day starts a new quest. All three exercises earn one level together. 
 Frame your full body in good light. Use a side view for squats and push-ups and a front view for jacks. Pause briefly at each endpoint. The tracker estimates movements from 2D joint positions and can miscount. It does not assess safe form. Frames stay on the device.
 
 Uses Google's [MediaPipe Pose Landmarker Lite](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) v1 in public/pose.task. npm install copies matching WASM files from the MediaPipe package. The app needs no API keys.
+
+## Trainer
+
+Open Trainer to choose equipment or use bodyweight only. Edit equipment at any time. Browse all exercises includes lessons requiring gear you don't own. Orange marks the main muscle groups schematically. Pause or scrub to inspect a position. With reduced motion enabled, demos start paused.
+
+- src/trainer/library.js stores exercise cues, muscle groups and equipment requirements.
+- src/trainer/coach.js draws joint-based movement on a canvas.
+- src/trainer/view.js manages lesson selection, equipment preferences and playback.
+
+Only the three daily quest exercises support camera verification. Other lessons are for practice. To test the trainer, run npm run build, start npx vite preview on port 4173 and run node tests/trainer.mjs with Chromium installed at /usr/bin/chromium.

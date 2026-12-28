@@ -1,0 +1,136 @@
+.setup {
+  max-width: 540px;
+  margin: 3vh auto;
+}
+.setup h2 {
+  margin-top: 18px;
+}
+.setup label,
+.choices button {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  background: #151f32;
+  border: 1px solid #26354d;
+  border-radius: 10px;
+  align-items: center;
+}
+.setup input,
+.playback input {
+  width: 20px;
+  margin: 0;
+  accent-color: #468aff;
+}
+.setup input {
+  height: 20px;
+}
+.plain {
+  margin: 20px auto 0;
+  font-size: 14px;
+  color: var(--blue);
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(235px, 1fr) 2fr;
+  align-items: start;
+  gap: 20px;
+}
+.gear {
+  margin: 6px 0 20px;
+}
+.choices {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+}
+.choices button {
+  align-items: start;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+}
+.choices [aria-pressed="true"] {
+  background: #152e57;
+  border-color: #448fff;
+  color: #94c8ff;
+}
+.stage {
+  background: radial-gradient(ellipse at center, #203c67, #091224 75%);
+  margin: 18px 0;
+  border-radius: 14px;
+}
+.stage canvas {
+  position: static;
+  transform: none;
+  display: block;
+  width: min(100%, 360px);
+  margin: auto;
+}
+.playback {
+  display: flex;
+  gap: 10px;
+  padding: 0 18px 14px;
+  align-items: center;
+}
+.playback button {
+  font-size: 13px;
+  width: 50px;
+  color: #97caff;
+}
+.playback input {
+  flex: 1;
+  padding: 0;
+  cursor: pointer;
+}
+.muscles {
+  display: block;
+  margin-bottom: 5px;
+}
+.muscles:before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  background: #ff785c;
+  border-radius: 50%;
+  margin-right: 9px;
+}
+.lesson ol {
+  padding-left: 22px;
+  line-height: 1.55;
+  font-size: 14px;
+  color: #cedbf1;
+}
+.lesson li {
+  padding: 3px 0 3px 5px;
+}
+.lesson li::marker {
+  color: #66afff;
+}
+@media (max-width: 800px) {
+  .studio {
+    display: block;
+  }
+  .library {
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .choices {
+    display: flex;
+    overflow: auto;
+    margin-top: 10px;
+  }
+  .choices button {
+    white-space: nowrap;
+    padding: 10px;
+  }
+  nav {
+    margin-right: 0;
+    gap: 10px;
+  }
+}
+@media (max-width: 700px) {
+  nav button {
+    padding: 0 4px;
+  }
+}

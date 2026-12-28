@@ -1,3 +1,4 @@
+import { trainer } from "./trainer/view.js";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
@@ -19,6 +20,7 @@ import {
   LockKeyhole,
   Swords,
   Camera,
+  Dumbbell,
 } from "lucide";
 import {
   advance,
@@ -48,6 +50,7 @@ const icons = {
   LockKeyhole,
   Swords,
   Camera,
+  Dumbbell,
 };
 import { icon, dashboard, badge, dateLabel } from "./dashboard.js";
 const main = document.querySelector("main"),
@@ -62,18 +65,25 @@ function render() {
   save();
   profile.title = state.name;
   profile.textContent = state.name.slice(0, 1).toUpperCase();
-  document.querySelector("nav").innerHTML = ["Dashboard", "History", "Ranks"]
+  document.querySelector("nav").innerHTML = [
+    "Dashboard",
+    "History",
+    "Ranks",
+    "Trainer",
+  ]
     .map(
       (title, i) =>
-        `<button data-page="${i}" class="${page === i ? "selected" : ""}">${icon(["layout-dashboard", "history", "trophy"][i])}${title}</button>`,
+        `<button data-page="${i}" class="${page === i ? "selected" : ""}">${icon(["layout-dashboard", "history", "trophy", "dumbbell"][i])}${title}</button>`,
     )
     .join("");
-  main.innerHTML =
-    page === 0
-      ? dashboard(state)
-      : page === 1
-        ? `<article><h2>Quest history</h2>${state.history.map((h) => `<div class="row">${dateLabel(h.date)} · ${h.missed ? h.missed + " missed" : "Completed"}<strong>${h.change > 0 ? "+" : ""}${h.change} LVL</strong></div>`).join("") || "<p>Your completed and missed quests will appear here.</p>"}</article>`
-        : `<article><h2>Hunter ranks</h2>${ranks.map((r, i) => `<div class="row">${badge(r)}<strong>${r}-Rank</strong> Level ${1 + i * 5} ${state.level < i * 5 + 1 ? icon("lock-keyhole") : rank(state.level) === r ? "Current" : icon("check")}</div>`).join("")}</article>`;
+  if (page === 3) trainer(main, state, save, workout);
+  else
+    main.innerHTML =
+      page === 0
+        ? dashboard(state)
+        : page === 1
+          ? `<article><h2>Quest history</h2>${state.history.map((h) => `<div class="row">${dateLabel(h.date)} · ${h.missed ? h.missed + " missed" : "Completed"}<strong>${h.change > 0 ? "+" : ""}${h.change} LVL</strong></div>`).join("") || "<p>Your completed and missed quests will appear here.</p>"}</article>`
+          : `<article><h2>Hunter ranks</h2>${ranks.map((r, i) => `<div class="row">${badge(r)}<strong>${r}-Rank</strong> Level ${1 + i * 5} ${state.level < i * 5 + 1 ? icon("lock-keyhole") : rank(state.level) === r ? "Current" : icon("check")}</div>`).join("")}</article>`;
   createIcons({ icons });
   clock();
 }
