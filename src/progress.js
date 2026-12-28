@@ -1,3 +1,4 @@
+import { activeDay, upcoming } from "./planner/schedule.js";
 export const exercises = [
   {
     name: "Squats",
@@ -32,20 +33,48 @@ export function fresh(today = day()) {
     name: "Hunter",
   };
 }
-export const complete = (s) => exercises.every((e, i) => s.counts[i] >= e.goal);
+export function targets(s) {
+  const planned = activeDay(s);
+  return exercises.map((e, i) => {
+    const item = planned?.items.find((x) => x.quest === i);
+    return {
+      ...e,
+      index: i,
+      goal: planned ? (item ? item.sets * item.reps : 0) : e.goal,
+      item,
+    };
+  });
+}
+export function required(s) {
+  const list = targets(s);
+  const plan = activeDay(s);
+  return plan
+    ? plan.items.filter((x) => x.quest != null).map((x) => list[x.quest])
+    : list;
+}
+export function complete(s) {
+  const tasks = required(s);
+  return tasks.length > 0 && tasks.every((e) => s.counts[e.index] >= e.goal);
+}
 export function advance(s, today = day()) {
-  if (today <= s.today) return;
-  const missed = today - s.today - Number(complete(s));
-  if (missed) {
-    const loss = Math.min(missed, s.level - 1);
-    s.history.unshift({ date: today - 1, missed, change: -loss });
-    s.level -= loss;
+  // Settle each elapsed date against its own schedule, including offline gaps.
+  while (s.today < today) {
+    if (required(s).length && !complete(s)) {
+      const loss = Math.min(1, s.level - 1);
+      s.history.unshift({ date: s.today, missed: 1, change: -loss });
+      s.level -= loss;
+    }
+    if (s.preferences && (s.today + 4) % 7 === 0) {
+      s.week = upcoming(s);
+      s.weekLabel =
+        s.preferences.goal + " · Up to " + s.preferences.minutes + " min";
+    }
+    s.today++;
+    s.counts = exercises.map(() => 0);
   }
-  s.counts = exercises.map(() => 0);
-  s.today = today;
 }
 export function record(s, i) {
-  if (s.counts[i] >= exercises[i].goal) return;
+  if (s.counts[i] >= targets(s)[i].goal) return;
   s.counts[i]++;
   if (complete(s)) {
     s.level++;
@@ -53,11 +82,6 @@ export function record(s, i) {
   }
 }
 export function streak(s) {
-  let expected = s.today - Number(!complete(s)),
-    n = 0;
-  for (const entry of s.history) {
-    if (entry.change !== 1 || entry.date !== expected--) break;
-    n++;
-  }
-  return n;
+  const breakIndex = s.history.findIndex((h) => h.change !== 1);
+  return breakIndex < 0 ? s.history.length : breakIndex;
 }

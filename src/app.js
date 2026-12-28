@@ -1,3 +1,7 @@
+import { planner } from "./planner/view.js";
+import { controls, player } from "./trainer/player.js";
+import { lessons } from "./trainer/library.js";
+import "./upgrade.css";
 import { trainer } from "./trainer/view.js";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
@@ -21,12 +25,14 @@ import {
   Swords,
   Camera,
   Dumbbell,
+  CalendarDays,
 } from "lucide";
 import {
   advance,
   complete,
   day,
-  exercises,
+  targets,
+  required,
   fresh,
   rank,
   ranks,
@@ -51,6 +57,7 @@ const icons = {
   Swords,
   Camera,
   Dumbbell,
+  CalendarDays,
 };
 import { icon, dashboard, badge, dateLabel } from "./dashboard.js";
 const main = document.querySelector("main"),
@@ -61,7 +68,7 @@ const state = JSON.parse(localStorage.getItem(key)) ?? fresh();
 let page = 0,
   session;
 const save = () => localStorage.setItem(key, JSON.stringify(state));
-function render() {
+function render(guide) {
   save();
   profile.title = state.name;
   profile.textContent = state.name.slice(0, 1).toUpperCase();
@@ -70,13 +77,19 @@ function render() {
     "History",
     "Ranks",
     "Trainer",
+    "Plan",
   ]
     .map(
       (title, i) =>
-        `<button data-page="${i}" class="${page === i ? "selected" : ""}">${icon(["layout-dashboard", "history", "trophy", "dumbbell"][i])}${title}</button>`,
+        `<button data-page="${i}" class="${page === i ? "selected" : ""}">${icon(["layout-dashboard", "history", "trophy", "dumbbell", "calendar-days"][i])}${title}</button>`,
     )
     .join("");
-  if (page === 3) trainer(main, state, save, workout);
+  if (page === 4)
+    planner(main, state, save, (id) => {
+      page = 3;
+      render(id);
+    });
+  else if (page === 3) trainer(main, state, save, workout, guide);
   else
     main.innerHTML =
       page === 0
@@ -104,6 +117,7 @@ function refresh() {
 }
 function closeModal() {
   session?.abort();
+  dialog.classList.remove("live");
   dialog.close();
   dialog.innerHTML = "";
 }
@@ -116,36 +130,81 @@ function modal(content) {
   dialog.showModal();
 }
 function workout(i) {
-  const e = exercises[i];
-  modal(`<h2>${e.name}</h2><p>${e.cue}</p><div class="feed"><video muted playsinline></video><canvas></canvas></div>
- <h3 id="reps">${state.counts[i]} / ${e.goal}</h3><p id="status" role="status">Video stays on this device.</p>
+  const e = targets(state)[i];
+  const practice = !e.goal;
+  const goal = e.goal || [10, 5, 15][i];
+  let n = practice ? 0 : state.counts[i];
+  const remaining = () =>
+    required(state).find((task) => state.counts[task.index] < task.goal)
+      ?.index ?? -1;
+  modal(`<h2>${e.name}</h2><p>${e.cue}</p><div class="paired"><div class="feed"><video muted playsinline></video><canvas></canvas></div>
+ <div class="stage"><canvas width="720" height="620" aria-label="Pace coach"></canvas>${controls}</div></div>
+ <label class="sound"><input type="checkbox" checked> Spoken cues</label>
+ <h3 id="reps">${n} / ${goal}${practice ? " · Practice only" : ""}</h3><p id="status" role="status">Video stays on this device.</p>
  <button class="primary" id="enable">Enable camera</button>`);
   const enable = dialog.querySelector("#enable"),
     status = (message) =>
       (dialog.querySelector("#status").textContent = message);
-  if (state.counts[i] === e.goal) {
+  if (n >= goal) {
     enable.remove();
     status("Exercise complete");
     return;
   }
+  const cue = player(dialog, lessons.find((l) => l.quest === i).id);
   enable.onclick = async () => {
     const controller = (session = new AbortController());
     enable.hidden = true;
+    dialog.classList.add("live");
+
+    const sound = dialog.querySelector(".sound input");
+    const show = (message, issue) => {
+      status(message);
+      dialog.querySelector("#status").classList.toggle("warning", !!issue);
+    };
+    let nextVoice = 0;
+    function guide(position, issue) {
+      cue(position, Boolean(issue));
+      if (
+        issue &&
+        sound.checked &&
+        window.speechSynthesis &&
+        performance.now() > nextVoice
+      ) {
+        speechSynthesis.speak(new SpeechSynthesisUtterance(issue));
+        nextVoice = performance.now() + 6000;
+      }
+    }
+    controller.signal.addEventListener("abort", () =>
+      window.speechSynthesis?.cancel(),
+    );
     status("Waiting for camera…");
     const onRep = () => {
       refresh();
       if (controller.signal.aborted) return;
-      record(state, i);
-      render();
+      n++;
+      if (!practice) {
+        record(state, i);
+        save();
+        if (page === 0) render();
+      }
       dialog.querySelector("#reps").textContent =
-        state.counts[i] + " / " + e.goal;
-      if (state.counts[i] === e.goal) {
+        n + " / " + goal + (practice ? " · Practice only" : "");
+      if (n >= goal || (e.item && n % e.item.reps === 0)) {
         controller.abort();
-        const next = exercises.findIndex(
-          (item, j) => state.counts[j] < item.goal,
-        );
+        if (practice) {
+          modal("<h2>Practice complete</h2><p>No XP awarded.</p>");
+          return;
+        }
+        if (n < goal) {
+          modal(
+            `<h2>Set complete</h2><p>Rest for ${e.item.rest} seconds before the next set.</p><button class="primary">Next set</button>`,
+          );
+          dialog.querySelector(".primary").onclick = () => workout(i);
+          return;
+        }
+        const next = remaining();
         modal(
-          `<h2>${next < 0 ? "Level up! Level " + state.level : e.name + " complete"}</h2><p>${next < 0 ? "Daily quest complete. You earned 100 XP." : "Up next: " + exercises[next].name}</p><button class="primary">${next < 0 ? "Done" : "Continue"}</button>`,
+          `<h2>${next < 0 ? "Level up! Level " + state.level : e.name + " complete"}</h2><p>${next < 0 ? "Daily quest complete. You earned 100 XP." : "Up next: " + targets(state)[next].name}</p><button class="primary">${next < 0 ? "Done" : "Continue"}</button>`,
         );
         dialog.querySelector(".primary").onclick =
           next < 0 ? closeModal : () => workout(next);
@@ -154,11 +213,12 @@ function workout(i) {
     try {
       await track(
         dialog.querySelector("video"),
-        dialog.querySelector("canvas"),
+        dialog.querySelector(".feed canvas"),
         i,
         controller.signal,
         onRep,
-        status,
+        show,
+        guide,
       );
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -184,8 +244,10 @@ document.addEventListener("click", (event) => {
     render();
   }
   if (button.dataset.ex !== undefined) workout(Number(button.dataset.ex));
-  if (button.id === "start" && !complete(state))
-    workout(exercises.findIndex((e, i) => state.counts[i] < e.goal));
+  if (button.id === "start" && !complete(state)) {
+    const task = required(state).find((e) => state.counts[e.index] < e.goal);
+    if (task) workout(task.index);
+  }
 });
 profile.onclick = () => {
   modal(

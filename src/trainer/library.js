@@ -101,3 +101,16 @@ export const equipment = [
 ];
 export const available = (lesson, gear) =>
   !lesson.gear || gear.includes(lesson.gear);
+
+export const tips = {
+  squat:
+    "If your heels lift, reduce the depth and keep your whole foot planted.",
+  push: "If your hips sag, stop and reset your plank before the next rep.",
+  jack: "If you land heavily, slow down and soften your knees.",
+  calf: "If your ankles roll out, spread your weight across the balls of your feet.",
+  curl: "If you have to swing the weights up, try a lighter weight.",
+  raise: "If you shrug, reduce the load and keep your neck relaxed.",
+  band: "If the band pulls you forward, reduce the tension and brace your torso.",
+  chair:
+    "If you drop onto the seat, slow the descent and use a higher stable chair.",
+};

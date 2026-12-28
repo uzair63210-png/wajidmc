@@ -1,5 +1,5 @@
 // Use pixel coordinates: normalized x and y have different scales on wide cameras.
-function angle(a, b, c) {
+export function angle(a, b, c) {
   const direction = (p) => Math.atan2(p.y - b.y, p.x - b.x);
   return (Math.acos(Math.cos(direction(a) - direction(c))) * 180) / Math.PI;
 }

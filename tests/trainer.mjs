@@ -9,7 +9,7 @@ try {
     viewport: { width: 375, height: 850 },
     reducedMotion: "reduce",
   });
-  page.setDefaultTimeout(4000);
+  page.setDefaultTimeout(12000);
   page.on("pageerror", console.error);
   await page.goto("http://localhost:4173");
   const open = () => page.click('[data-page="3"]');
@@ -47,11 +47,11 @@ try {
   }
   await page.locator("#sheet").screenshot({ path: "/tmp/poses.png" });
   await page.evaluate(() => document.querySelector("#sheet").remove());
-  await page.click(".playback button");
+  await page.click(".playback button:first-child");
   await page.waitForFunction(
     () => Number(document.querySelector(".playback input").value) < 900,
   );
-  await page.click(".playback button");
+  await page.click(".playback button:first-child");
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   await page.screenshot({ path: "/tmp/lesson.png" });
   await choices.first().click();

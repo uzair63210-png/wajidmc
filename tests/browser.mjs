@@ -19,7 +19,9 @@ await page.setViewportSize({ width: 390, height: 845 });
 await page.screenshot({ path: "/tmp/mobile.png" });
 await page.click("#start");
 await page.click("#enable");
-await page.waitForTimeout(3300);
+await page.waitForFunction(() =>
+  document.querySelector("#status").textContent.includes("Show your full body"),
+);
 console.log(
   await page.locator("#status").innerText(),
   await page.locator("video").boundingBox(),
@@ -35,5 +37,7 @@ await page.addInitScript(
 await page.reload();
 await page.click("#start");
 await page.click("#enable");
-console.log(await page.locator("#status").innerText());
+await page.getByText(/Allow camera access/).waitFor();
+await page.click("#enable");
+await page.getByText(/Allow camera access/).waitFor();
 await browser.close();

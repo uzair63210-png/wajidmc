@@ -1,6 +1,15 @@
-import { counter, phase } from "./movement.js";
+import { coach } from "./feedback.js";
+import { counter } from "./movement.js";
 
-export async function track(video, canvas, index, signal, onRep, status) {
+export async function track(
+  video,
+  canvas,
+  index,
+  signal,
+  onRep,
+  status,
+  guide,
+) {
   const stream = await navigator.mediaDevices.getUserMedia({
     video: { facingMode: "user", width: 640, height: 480 },
     audio: false,
@@ -17,6 +26,7 @@ export async function track(video, canvas, index, signal, onRep, status) {
   signal.addEventListener("abort", stop, { once: true });
   video.srcObject = stream;
   await video.play();
+  if (signal.aborted) return;
   status("Loading movement tracker…");
   const { FilesetResolver, PoseLandmarker } =
     await import("@mediapipe/tasks-vision");
@@ -28,7 +38,8 @@ export async function track(video, canvas, index, signal, onRep, status) {
   });
   if (signal.aborted) return stop();
   const ctx = canvas.getContext("2d"),
-    count = counter();
+    assess = coach(index);
+  let count = counter();
   let previous = -1;
   const draw = (time) => {
     if (signal.aborted) return;
@@ -45,7 +56,8 @@ export async function track(video, canvas, index, signal, onRep, status) {
         inside: p.x > 0 && p.y > 0 && p.x < 1 && p.y < 1,
       }),
     );
-    ctx.strokeStyle = "#66faff";
+    const { pose, position, issue, joints } = assess(points, time);
+    guide(position, issue);
     ctx.lineWidth = 4;
     for (const [a, b] of [
       [11, 12],
@@ -63,21 +75,28 @@ export async function track(video, canvas, index, signal, onRep, status) {
     ]) {
       if (!(points[a]?.visibility > 0.6 && points[b]?.visibility > 0.6))
         continue;
+      ctx.strokeStyle =
+        issue && (joints?.includes(a) || joints?.includes(b))
+          ? "#ff385e"
+          : "#66faff";
       ctx.beginPath();
       ctx.moveTo(points[a].x, points[a].y);
       ctx.lineTo(points[b].x, points[b].y);
       ctx.stroke();
     }
-    const pose = phase(points, index);
+
     status(
-      {
-        missing: "Show your full body in the recommended position",
-        moving: "Tracking movement",
-        ready: "Starting position detected",
-        active: "Return to starting position",
-      }[pose],
+      issue ||
+        {
+          missing: "Show your full body in the recommended position",
+          moving: "Tracking movement",
+          ready: "Starting position detected",
+          active: "Return to starting position",
+        }[pose],
+      issue,
     );
-    if (count(pose, time)) onRep();
+    if (issue && pose !== "ready") count = counter();
+    else if (count(pose, time)) onRep();
   };
   frame = requestAnimationFrame(draw);
 }
