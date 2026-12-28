@@ -26,7 +26,7 @@ Open Trainer to choose equipment or use bodyweight only. Edit equipment at any t
 - src/trainer/coach.js draws joint-based movement on a canvas.
 - src/trainer/view.js manages lesson selection, equipment preferences and playback.
 
-Only the three daily quest exercises support camera verification. Other lessons are for practice. To test the trainer, run npm run build, start npx vite preview on port 4173 and run node tests/trainer.mjs with Chromium installed at /usr/bin/chromium.
+Only the three daily quest movements support camera verification for XP. Other lessons are for practice. To test the trainer, run npm run build, start npx vite preview on port 4173 and run node tests/trainer.mjs with Chromium installed at /usr/bin/chromium.
 
 ## Planning and progression
 
@@ -34,7 +34,7 @@ Open **Plan** to set your goal, time budget, training days, available gear, expe
 
 ## Catalog provenance
 
-Trainer includes a searchable directory of 895 text guides imported from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db/tree/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1) under [The Unlicense](https://github.com/yuhonas/free-exercise-db/blob/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/LICENSE). Rebuild with `node scripts/catalog.mjs path/to/exercises.json` using the upstream dist/exercises.json (SHA-256 92bc8e1dc8f083023edfdf3e10eae7e829e9f64d3d3631d7d268b438b38dc248). Two entries without steps were skipped. Upstream images are excluded. The directory shows reference text, which has not been individually checked by a trainer.
+The 929 body guides include 34 original additions and 895 text guides imported from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db/tree/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1) under [The Unlicense](https://github.com/yuhonas/free-exercise-db/blob/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/LICENSE). Rebuild with `node scripts/catalog.mjs path/to/exercises.json` using the upstream dist/exercises.json (SHA-256 92bc8e1dc8f083023edfdf3e10eae7e829e9f64d3d3631d7d268b438b38dc248). Two entries without steps were skipped. Upstream images are excluded. The directory shows reference text, which has not been individually checked by a trainer.
 
 ## Live coach
 
@@ -42,9 +42,15 @@ Eight original Three.js demonstrations use a joint rig with highlighted muscle g
 
 Run `npm test` for progression and pose checks. With the production preview running on localhost:4173, use `node tests/plan-browser.mjs` for the planner, avatar controls and catalog, and `node tests/browser.mjs` for simulated camera access and denial.
 
+Use **Trainer → Muscle explorer** to filter by region, muscle, equipment and difficulty. The 3D map shows approximate surface regions, including projections for deeper muscles. Detailed tags are search heuristics. Run `node training/library/train.mjs` after changing guides or tags to regenerate the TF-IDF index of alternatives. Results share a primary muscle and separate stretching from other activities. Check equipment, difficulty and suitability before substituting.
+
+Eight body demonstrations and four gentle facial movements are animated. The other guides use a static, rotatable map. Face workouts are visual guides only. Run `node tests/explorer-browser.mjs` against the production preview to check mobile navigation and rendering.
+
 ## Local camera practice
 
-Choose **Trainer → Camera practice** for six counted exercises (squats, push-ups, jumping jacks, curls, shoulder presses and lateral raises) and three timed holds (forearm plank, wall sit and T hold). The bundled movement classifier runs on MediaPipe pose features. It was trained on simulated motion, so treat it as experimental. It does not verify equipment, assess safety or award XP. See [training and evaluation](training/recognition/README.md) for reproducible training, limitations and test results.
+Choose **Trainer → Camera practice** for 20 counted movement patterns and five timed holds. The bundled movement classifier runs on MediaPipe pose features. It was trained on simulated motion, so treat it as experimental. It does not verify equipment, assess safety or award XP. See [training and evaluation](training/recognition/README.md) for reproducible training, limitations and test results.
+
+From a guide, use **Teach my camera** to save a personal pose template. The app averages eight frames per position and stores normalized joint coordinates in this browser. A repetition requires returning to the start. A hold accumulates time only while matching the saved pose. Use the same angle with the full body visible. Subtle movements can be missed. Templates reproduce your examples and cannot judge technique. Use **Forget pattern** to remove a template.
 
 ## Diet and food recognition
 

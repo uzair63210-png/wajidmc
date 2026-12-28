@@ -25,7 +25,7 @@ try {
   await page.screenshot({ path: "/tmp/trainer-live.png" });
   await page.click("#directory");
   await page.waitForSelector("summary");
-  assert.equal(await page.locator("summary").count(), 895);
+  assert.equal(await page.locator("summary").count(), 929);
   await page.fill("input[type=search]", "barbell squat");
   await page.locator("summary").first().click();
   assert((await page.locator("details[open] li").count()) > 0);

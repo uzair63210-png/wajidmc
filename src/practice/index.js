@@ -1,9 +1,9 @@
-import { moves, features, front, isHold } from "./features.js";
+import { moves, features, front, isHold, visible } from "./features.js";
 import { session } from "./recognition.js";
 import { camera } from "./camera.js";
 import "./style.css";
 
-export function practice(root) {
+export function practice(root, initial) {
   root.innerHTML = `<article class="practice">
  <div class="line"><h2>Camera practice</h2><span class="eyebrow">BETA</span></div>
  <p>Choose a movement. Keep your whole body in frame and pause briefly at each end of a rep.</p>
@@ -11,6 +11,10 @@ export function practice(root) {
  <label>Exercise<select id="practice-move">${[
    "Bodyweight",
    "Gym",
+   "Back",
+   "Legs & glutes",
+   "Core",
+   "Chest & triceps",
    "Static holds",
  ]
    .map(
@@ -53,6 +57,7 @@ export function practice(root) {
       : "reps";
     root.querySelector(".practice-cue").textContent = moves[id][2];
   }
+  if (moves[initial]) select.value = initial;
   reset();
   select.onchange = reset;
   button.onclick = async () => {
@@ -76,7 +81,11 @@ export function practice(root) {
     function observe(points, time) {
       placeholder.hidden = true;
       video.hidden = canvas.hidden = false;
-      const x = features(points, front(id));
+      const x =
+        id === "split" &&
+        ![23, 24, 25, 26, 27, 28].every((i) => visible(points[i]))
+          ? null
+          : features(points, front(id));
       const spread =
         x && id === "jack"
           ? Math.abs(points[27].x - points[28].x) /

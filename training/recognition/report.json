@@ -1,11 +1,11 @@
 {
-  "schema": "ascend-window-1",
+  "schema": "ascend-window-3",
   "source": "simulated pose sequences",
   "trainProfiles": 80,
   "testProfiles": 20,
-  "train": 4800,
-  "test": 1200,
-  "correct": 1193,
+  "train": 12480,
+  "test": 3120,
+  "correct": 3119,
   "summary": {
     "squat": {
       "squat": 120
@@ -14,8 +14,7 @@
       "push": 120
     },
     "jack": {
-      "raise": 6,
-      "jack": 113,
+      "jack": 119,
       "unknown": 1
     },
     "curl": {
@@ -26,6 +25,54 @@
     },
     "raise": {
       "raise": 120
+    },
+    "row": {
+      "row": 120
+    },
+    "seated": {
+      "seated": 120
+    },
+    "lat": {
+      "lat": 120
+    },
+    "hinge": {
+      "hinge": 120
+    },
+    "upright": {
+      "upright": 120
+    },
+    "straight": {
+      "straight": 120
+    },
+    "bridge": {
+      "bridge": 120
+    },
+    "split": {
+      "split": 120
+    },
+    "extension": {
+      "extension": 120
+    },
+    "legraise": {
+      "legraise": 120
+    },
+    "crunch": {
+      "crunch": 120
+    },
+    "floorpress": {
+      "floorpress": 120
+    },
+    "overhead": {
+      "overhead": 120
+    },
+    "kickback": {
+      "kickback": 120
+    },
+    "boat": {
+      "boat": 120
+    },
+    "reverse": {
+      "reverse": 120
     },
     "plank": {
       "plank": 120

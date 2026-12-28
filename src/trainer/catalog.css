@@ -1,0 +1,91 @@
+.areas,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.areas button,
+.substitutes button {
+  background: #172540;
+  padding: 9px 12px;
+  border: 1px solid #304466;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.areas [aria-pressed="true"] {
+  background: #235ac4;
+  border-color: #599eff;
+}
+.guide-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) 1.4fr;
+  gap: 20px;
+  margin: 12px 0 20px;
+}
+.guide-layout > div {
+  min-width: 0;
+}
+.guide-layout .stage {
+  margin: 0 0 10px;
+}
+.guide-body {
+  padding: 12px 8px;
+}
+.guide-body ol {
+  padding-left: 20px;
+  font-size: 14px;
+}
+.guide-body .tip {
+  padding: 12px;
+  border-left: 3px solid #589bff;
+  background: #16233a;
+  color: #cfdeff;
+}
+.guide-body > select {
+  margin: 10px 0;
+}
+.substitutes {
+  max-height: 180px;
+  overflow: auto;
+  display: grid;
+  gap: 6px;
+}
+.substitutes button {
+  text-align: left;
+}
+.catalog details[open] > summary {
+  color: var(--blue);
+}
+.catalog section {
+  max-height: 74vh;
+}
+.training-links {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .guide-layout {
+    display: block;
+  }
+  .guide-layout > div + div {
+    margin-top: 16px;
+  }
+  .catalog .fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .areas {
+    gap: 5px;
+  }
+  .areas button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .training-links {
+    gap: 7px;
+    margin-bottom: 15px;
+  }
+  .training-links .directory {
+    margin-bottom: 0;
+    padding: 12px;
+  }
+}

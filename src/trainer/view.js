@@ -1,3 +1,4 @@
+import { face } from "./face.js";
 import { updateProfile } from "../planner/schedule.js";
 import { lessons, equipment, available, tips } from "./library.js";
 import { player, controls } from "./player.js";
@@ -6,16 +7,34 @@ import "./trainer.css";
 
 const gearLabel = (l) => l.gear || "Bodyweight";
 export function trainer(root, state, save, workout, initial) {
+  let facial = initial === "face";
   let selected = lessons.find((l) => l.id === initial) ?? lessons[0],
     showAll = Boolean(initial);
   const practiceButton =
     '<button id="practice" class="directory" data-page="6">Camera practice · Reps & holds</button>';
+  const quick = `<div class="training-links">${practiceButton}<button class="directory" id="directory">929 exercise guides</button><button class="directory" id="facial">Face workouts</button></div>`;
+  function shortcuts() {
+    root.querySelector("#directory").onclick = () =>
+      catalog(root, restore, state, initial?.record);
+    root.querySelector("#facial").onclick = () => {
+      facial = true;
+      selected = face[0];
+      library();
+    };
+  }
+  function restore() {
+    if (state.gear) library();
+    else setup();
+  }
   function setup() {
-    root.innerHTML = `${practiceButton}<article class="setup"><div class="eyebrow">TRAINER SETUP</div><h2>What equipment do you have?</h2>
+    root.innerHTML = `${quick}<article class="setup"><div class="eyebrow">TRAINER SETUP</div><h2>What equipment do you have?</h2>
  <p>Pick everything available today. Bodyweight exercises are always included.</p>
  <form>${equipment.map((g) => `<label><input type="checkbox" value="${g}" ${state.gear?.includes(g) ? "checked" : ""}> ${g}</label>`).join("")}
  <button class="primary">Show my exercises</button><button type="button" class="plain">No equipment · Bodyweight only</button></form></article>`;
+    shortcuts();
     function choose(gear) {
+      facial = false;
+      selected = lessons[0];
       state.gear = gear;
       if (state.preferences)
         updateProfile(state, { ...state.preferences, gear });
@@ -33,18 +52,29 @@ export function trainer(root, state, save, workout, initial) {
     root.querySelector(".plain").onclick = () => choose([]);
   }
   function library() {
-    const list = lessons.filter((l) => showAll || available(l, state.gear));
+    const list = facial
+      ? face
+      : lessons.filter((l) => showAll || available(l, state.gear ?? []));
     root.innerHTML = `<div class="line trainer-title"><h2>Trainer</h2><button class="link" id="edit">Edit equipment</button></div>
- <p class="gear">Bodyweight${state.gear
+ <p class="gear">${facial ? "Guided facial movements · No camera required" : "Bodyweight"}${(facial
+   ? []
+   : (state.gear ?? [])
+ )
    .filter((g) => equipment.includes(g))
    .map((g) => " · " + g)
    .join("")}</p>
- <div class="training-links">${practiceButton}<button class="directory" id="directory">Search 895 exercise guides</button></div><div class="studio"><article class="library"><button class="link" id="filter">${showAll ? "Show my exercises" : "Browse all exercises"}</button>
- <div class="choices">${list.map((l) => `<button aria-pressed="${l === selected}"><strong>${l.name}</strong><small>${gearLabel(l)}</small></button>`).join("")}</div></article>
+ ${quick}<div class="studio"><article class="library"><button class="link" id="filter">${facial ? "Back to body exercises" : showAll ? "Show my exercises" : "Browse all exercises"}</button>
+ <div class="choices">${list.map((l) => `<button aria-pressed="${l === selected}"><strong>${l.name}</strong><small>${facial ? "Face" : gearLabel(l)}</small></button>`).join("")}</div></article>
  <article class="lesson"></article></div>`;
-    root.querySelector("#directory").onclick = () => catalog(root, library);
+    shortcuts();
     root.querySelector("#edit").onclick = setup;
     root.querySelector("#filter").onclick = () => {
+      if (facial) {
+        facial = false;
+        selected = lessons[0];
+        restore();
+        return;
+      }
       showAll = !showAll;
       if (!showAll && !available(selected, state.gear)) selected = lessons[0];
       library();
@@ -65,12 +95,12 @@ export function trainer(root, state, save, workout, initial) {
   function detail() {
     const l = selected,
       card = root.querySelector(".lesson");
-    card.innerHTML = `<div class="line"><h2>${l.name}</h2><small>${gearLabel(l)}</small></div>
+    card.innerHTML = `<div class="line"><h2>${l.name}</h2><small>${facial ? "Face" : gearLabel(l)}</small></div>
  <div class="stage"><canvas width="720" height="620" aria-label="${l.name} movement demonstration"></canvas>
  <div class="playback"><button></button><button class="speed">1×</button><input type="range" aria-label="Movement position" min="0" max="1000" value="0"></div>${controls}</div>
  <strong class="muscles">${l.primary}</strong><small>Also works ${l.support.toLowerCase()}</small>
- <ol>${l.steps.map((step) => "<li>" + step + "</li>").join("")}</ol><p class="tip"><strong>Form tip</strong> · ${tips[l.id]}</p>
- ${l.quest != null ? '<button class="primary">Train with camera</button>' : "<small>Practice only · " + (available(l, state.gear) ? "No XP awarded" : "Requires " + l.gear.toLowerCase()) + "</small>"}`;
+ <ol>${l.steps.map((step) => "<li>" + step + "</li>").join("")}</ol><p class="tip"><strong>Form tip</strong> · ${l.tip ?? tips[l.id]}</p>
+ ${l.quest != null ? '<button class="primary">Train with camera</button>' : "<small>Practice only · " + (available(l, state.gear ?? []) ? "No XP awarded" : "Requires " + l.gear.toLowerCase()) + "</small>"}`;
     if (l.quest != null)
       card.querySelector(".primary").onclick = () => workout(l.quest);
     const slider = card.querySelector("input"),
@@ -115,6 +145,7 @@ export function trainer(root, state, save, workout, initial) {
     toggle.onclick = () => play(!playing);
     play(playing);
   }
-  if (state.gear || initial) library();
+  if (initial?.record) catalog(root, restore, state, initial.record);
+  else if (state.gear || initial) library();
   else setup();
 }

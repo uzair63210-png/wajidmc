@@ -1,3 +1,4 @@
+import { personal } from "./practice/personal.js";
 import { planner } from "./planner/view.js";
 import { controls, player } from "./trainer/player.js";
 import { lessons } from "./trainer/library.js";
@@ -89,15 +90,19 @@ function render(guide) {
   ]
     .map(
       (title, i) =>
-        `<button data-page="${i}" class="${(page === 6 ? 3 : page) === i ? "selected" : ""}">${icon(["layout-dashboard", "history", "trophy", "dumbbell", "calendar-days", "utensils"][i])}${title}</button>`,
+        `<button data-page="${i}" class="${(page >= 6 ? 3 : page) === i ? "selected" : ""}">${icon(["layout-dashboard", "history", "trophy", "dumbbell", "calendar-days", "utensils"][i])}${title}</button>`,
     )
     .join("");
-  if (page === 6) {
-    leavePractice = practice(main);
+  if (page === 6 || page === 7) {
+    leavePractice =
+      page === 7
+        ? personal(main, { name: guide.title, id: guide.record })
+        : practice(main, guide?.pattern);
     const back = document.createElement("button");
     back.dataset.page = "3";
     back.className = "directory";
-    back.textContent = "Back to trainer";
+    back.textContent = guide?.record ? "Back to exercise" : "Back to trainer";
+    if (guide?.record) back.dataset.record = guide.record;
     main.prepend(back);
   } else if (page === 5) diet(main);
   else if (page === 4)
@@ -257,7 +262,7 @@ document.addEventListener("click", (event) => {
   refresh();
   if (button.dataset.page !== undefined) {
     page = Number(button.dataset.page);
-    render();
+    render(button.dataset.record ? { ...button.dataset } : undefined);
   }
   if (button.dataset.ex !== undefined) workout(Number(button.dataset.ex));
   if (button.id === "start" && !complete(state)) {

@@ -1,3 +1,5 @@
+import { anatomy } from "./rig/muscles.js";
+import { portrait } from "./rig/portrait.js";
 import {
   AmbientLight,
   BoxGeometry,
@@ -109,22 +111,33 @@ export function createRig(canvas, id) {
   }
   const trunk = group(world);
   const torso = group(trunk);
-  oval(torso, black, 0, 0.25, 0, 0.149, 0.294, 0.107);
-  oval(torso, rubber, 0, 0.431, -0.015, 0.209, 0.17, 0.114);
-  oval(torso, black, 0, 0.574, 0, 0.073, 0.112, 0.071);
+  const skin = color(0xe1a17f);
+  const atlas = anatomy({ oval, color, active, torso, trunk, skin });
   oval(trunk, blue, 0, 0.01, 0, 0.168, 0.109, 0.108);
   rod(trunk, black, 0, 0.081, 0, 0.148, 0.045).scale.z = 0.106;
   box(trunk, cyan, 0, 0.084, 0.107, 0.064, 0.013, 0.009);
   const head = group(trunk, 0, 0.712, 0.018);
-  oval(head, pearl, 0, 0.008, 0, 0.098, 0.128, 0.104);
-  oval(head, ice, 0, -0.041, 0.033, 0.08, 0.078, 0.077);
-  oval(head, black, 0, 0.003, 0.052, 0.097, 0.055, 0.068);
-  oval(head, cyan, 0, 0.003, 0.105, 0.068, 0.009, 0.018);
-  const hair = oval(head, black, 0, 0.042, -0.098, 0.071, 0.097, 0.056);
-  const squat = id === "squat" || id === "chair";
-  const curl = id === "curl" || id === "band";
+  const animateFace = portrait(head, id, {
+    assets,
+    group,
+    color,
+    mesh,
+    oval,
+    skin,
+  });
+  const close = id.startsWith("face-");
   const push = id === "push";
   const shoulderWork = id === "jack" || id === "raise";
+  const emphasis = {
+    push: ["chest", "triceps"],
+    squat: ["quadriceps", "glutes"],
+    chair: ["quadriceps", "glutes"],
+    jack: ["calves", "shoulders"],
+    raise: ["shoulders"],
+    curl: ["biceps"],
+    band: ["biceps"],
+    calf: ["calves"],
+  };
   if (id === "chair") {
     box(world, rubber, 0, 0.398, -0.421, 0.5, 0.038, 0.405);
     box(world, blue, 0, 0.709, -0.624, 0.5, 0.158, 0.034);
@@ -134,58 +147,11 @@ export function createRig(canvas, id) {
     }
   }
   function half(s) {
-    oval(head, blue, s * 0.096, 0, 0, 0.016, 0.032, 0.027);
-    oval(
-      torso,
-      push ? active : pearl,
-      s * 0.095,
-      0.465,
-      0.078,
-      0.108,
-      0.091,
-      0.066,
-    ).rotation.z = s * 0.11;
-    oval(torso, ice, s * 0.096, 0.534, -0.012, 0.118, 0.052, 0.072).rotation.z =
-      -s * 0.29;
-    for (let i = 0; i < 3; i++)
-      oval(
-        torso,
-        ice,
-        s * 0.047,
-        0.338 - i * 0.078,
-        0.089,
-        0.049,
-        0.048,
-        0.033,
-      );
-    oval(
-      trunk,
-      squat ? active : blue,
-      s * 0.081,
-      0,
-      -0.043,
-      0.099,
-      0.103,
-      0.096,
-    );
     const thigh = group(world),
       leg = group(world),
       foot = group(world);
-    oval(thigh, ice, 0, 0.203, 0, 0.089, 0.25, 0.085);
-    oval(thigh, squat ? active : pearl, 0, 0.217, 0.032, 0.08, 0.181, 0.068);
     rod(thigh, blue, 0, 0.38, 0, 0.101, 0.119);
     oval(leg, black, 0, 0, 0, 0.064, 0.064, 0.064);
-    oval(leg, ice, 0, 0.208, 0, 0.055, 0.235, 0.058);
-    oval(
-      leg,
-      id === "jack" || id === "calf" ? active : pearl,
-      0,
-      0.268,
-      -0.034,
-      0.058,
-      0.121,
-      0.049,
-    );
     rod(leg, blue, 0, 0.071, 0, 0.047, 0.037);
     oval(foot, black, 0, -0.028, 0.054, 0.066, 0.056, 0.139);
     oval(foot, blue, 0, -0.014, 0, 0.064, 0.065, 0.08);
@@ -194,23 +160,9 @@ export function createRig(canvas, id) {
     const upper = group(world),
       forearm = group(world),
       hand = group(world);
-    oval(upper, rubber, 0, 0.14, 0, 0.058, 0.177, 0.058);
-    oval(
-      upper,
-      shoulderWork ? active : pearl,
-      0,
-      0.018,
-      0,
-      0.087,
-      0.099,
-      0.087,
-    );
-    oval(upper, curl ? active : ice, 0, 0.153, 0.035, 0.05, 0.11, 0.048);
-    oval(upper, push ? active : ice, 0, 0.145, -0.033, 0.057, 0.128, 0.043);
-    oval(forearm, black, 0, 0, 0, 0.047, 0.047, 0.047);
-    oval(forearm, pearl, 0, 0.139, 0, 0.054, 0.163, 0.053);
+    atlas.half(s, { thigh, leg, upper, forearm });
     rod(forearm, blue, 0, 0.259, 0, 0.043, 0.047);
-    oval(hand, black, 0, 0, 0, 0.049, 0.057, 0.051);
+    oval(hand, skin, 0, 0, 0, 0.049, 0.057, 0.051);
     if (push) oval(hand, rubber, 0, -0.036, 0.039, 0.049, 0.03, 0.083);
     if (id === "curl" || id === "raise") {
       const weight = group(hand);
@@ -259,31 +211,39 @@ export function createRig(canvas, id) {
   const halves = [half(-1), half(1)];
   function draw(
     t,
-    { rotation = 0, female = false, zoom = 1, warning = false } = {},
+    {
+      rotation = 0,
+      female = false,
+      zoom = 1,
+      warning = false,
+      muscles = [],
+    } = {},
   ) {
     const pose = posture(id, t);
-    const center = push ? 0.433 : id === "jack" ? 1.08 : 0.944;
+    const center = close ? 1.672 : push ? 0.433 : id === "jack" ? 1.08 : 0.944;
     const aspect = canvas.width / canvas.height;
-    const span =
-      Math.max(
-        push ? 0.79 : id === "jack" ? 1.24 : 1.066,
-        (push || shoulderWork ? 1.17 : 0.77) / aspect,
-      ) / zoom;
+    const span = close
+      ? 0.172 / zoom
+      : Math.max(
+          push ? 0.79 : id === "jack" ? 1.24 : 1.066,
+          (push || shoulderWork ? 1.17 : 0.77) / aspect,
+        ) / zoom;
     camera.left = -span * aspect;
     camera.right = span * aspect;
     camera.top = span;
     camera.bottom = -span;
     camera.updateProjectionMatrix();
-    camera.position.set(0, center + (push ? 0.93 : 0.43), 5);
+    camera.position.set(0, center + (close ? 0 : push ? 0.93 : 0.43), 5);
     camera.lookAt(0, center, 0);
-    world.rotation.y = views[id] + rotation;
+    world.rotation.y = (views[id] ?? 0) + rotation;
     active.color.setHex(warning ? 0xff1739 : 0xff702c);
     active.emissive.copy(active.color);
     trunk.position.copy(pose.hip);
     trunk.rotation.x = pose.pitch;
     head.rotation.x = push ? -0.15 : -pose.pitch * 0.65;
     torso.scale.x = female ? 0.84 : 1;
-    hair.visible = female;
+    animateFace(t, female);
+    atlas.select(emphasis[id] ?? muscles);
     for (const side of halves) side(t, pose, female);
     renderer.render(scene, camera);
   }

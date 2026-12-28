@@ -54,6 +54,79 @@ export function sample(id, person, seed, phase = null) {
         a = add(k, shin, -90 + tilt);
         upper = plank ? 0 : -45 * t;
         lower = plank ? 90 : 45 * t;
+      } else if (id === "row" || id === "hinge") {
+        const bend = id === "row" ? 1 : t;
+        s = add(h, torso, 180 - 59 * bend);
+        k = add(h, thigh, 17 * bend);
+        a = add(k, shin, -4 * bend);
+        upper = id === "row" ? 4 - 77 * t : 0;
+        lower = id === "row" ? 8 + 12 * t : 4;
+      } else if (id === "seated") {
+        k = add(h, thigh, 99);
+        a = add(k, shin, 64);
+        upper = 86 - 103 * t;
+        lower = 89;
+      } else if (id === "lat") {
+        k = add(h, thigh, dir * 20);
+        k[1] = 8;
+        a = add(k, shin, 0);
+        upper = dir * (156 - 116 * t);
+        lower = dir * (170 + 28 * t);
+      } else if (id === "upright") {
+        upper = dir * (8 + 77 * t);
+        lower = dir * (5 - 57 * t);
+      } else if (id === "straight") {
+        s = add(h, torso, 164);
+        upper = 128 - 143 * t;
+        lower = upper + 6;
+      } else if (id === "extension") {
+        k = add(h, thigh, 90);
+        a = add(k, shin, 82 * t);
+        upper = 10;
+        lower = 84;
+      } else if (id === "overhead") {
+        upper = 176;
+        lower = 178 + 126 * t;
+      } else if (id === "kickback") {
+        s = add(h, torso, 116);
+        k = add(h, thigh, 18);
+        a = add(k, shin, -4);
+        upper = -73;
+        lower = 14 - 84 * t;
+      } else if (id === "split") {
+        // Front knee travels forward while the trailing shin inclines behind.
+        k = add(h, thigh, side ? 24 + 54 * t : -20 + 22 * t);
+        a = add(k, shin, side ? 16 - 24 * t : -32 - 54 * t);
+        upper = 6;
+        lower = 12;
+      } else if (["crunch", "bridge", "floorpress"].includes(id)) {
+        // A planted foot sits a fixed distance from the shoulders. Solve the
+        // knee as the upper intersection of thigh and shin circles.
+        const lift = id === "bridge" ? 31 * t : id === "crunch" ? -29 * t : 0;
+        s = add(h, torso, -90 + lift);
+        a =
+          id === "bridge"
+            ? [s[0] + torso + thigh * 1.25, s[1]]
+            : [thigh * 1.25, 0];
+        const d = Math.hypot(...a);
+        const along = (thigh ** 2 - shin ** 2 + d ** 2) / (2 * d);
+        const height = Math.sqrt(Math.max(0, thigh ** 2 - along ** 2));
+        k = [
+          (along * a[0] + height * a[1]) / d,
+          (along * a[1] - height * a[0]) / d,
+        ];
+        upper = lower = id === "crunch" ? 110 : 91;
+        if (id === "floorpress") {
+          upper = 94 + 86 * t;
+          lower = 184;
+        }
+      } else if (id === "legraise" || id === "boat" || id === "reverse") {
+        const tilt = id === "boat" ? 48 : id === "reverse" ? 24 : 0;
+        const leg = id === "boat" ? 47 : id === "reverse" ? -tilt : 6 + 76 * t;
+        s = add(h, torso, -90 - tilt);
+        k = add(h, thigh, 90 + leg);
+        a = add(k, shin, 86 + leg);
+        upper = lower = id === "reverse" ? 0 : 90;
       } else if (id === "curl") lower = 10 + 132 * t;
       else if (id === "jack") {
         upper = lower = dir * (7 + 151 * t);

@@ -1,3 +1,4 @@
+import { portrait } from "./face.js";
 import { draw as fallback } from "./coach.js";
 
 export const controls = `<div class="controls">
@@ -6,11 +7,12 @@ export const controls = `<div class="controls">
 <label>Zoom <input aria-label="Zoom" type="range" min="75" max="150" value="100"></label></div>`;
 
 // Keep a separate canvas for the fallback because a WebGL canvas cannot switch to 2D.
-export function player(root, id) {
+export function player(root, id, muscles = [], rotation = 0) {
   const canvas = root.querySelector(".stage > canvas");
   const controls = root.querySelector(".controls");
   const [avatar, rotate, zoom] = controls.querySelectorAll("select,input");
   avatar.value = localStorage.getItem("coach") ?? "Male";
+  rotate.value = rotation;
   let rig,
     t = 0,
     warning = false;
@@ -21,8 +23,10 @@ export function player(root, id) {
         rotation: (rotate.value * Math.PI) / 180,
         zoom: zoom.value / 100,
         warning,
+        muscles,
       });
-    else fallback(canvas, id, t);
+    else if (id.startsWith("face-")) portrait(canvas, id, t);
+    else if (id !== "anatomy") fallback(canvas, id, t);
   };
   controls.oninput = () => {
     localStorage.setItem("coach", avatar.value);
@@ -52,7 +56,8 @@ export function player(root, id) {
       rig?.dispose();
       rig = null;
       console.warn("Using 2D coach", error);
-      if (canvas.isConnected) paint();
+      if (id === "anatomy") canvas.closest(".stage").hidden = true;
+      else if (canvas.isConnected) paint();
     }
   }
   init();

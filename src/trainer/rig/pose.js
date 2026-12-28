@@ -53,9 +53,14 @@ export function arms(id, t, side, shoulder) {
     return { elbow, wrist };
   }
   const squat = id === "squat" || id === "chair";
-  const raise = id === "raise" || id === "jack";
+  const raise = id === "raise" || id === "jack" || id === "anatomy";
   const curl = id === "curl" || id === "band";
-  const swing = raise ? 0.14 + t * (id === "jack" ? 2.59 : 1.43) : 0;
+  const swing =
+    id === "anatomy"
+      ? 0.36
+      : raise
+        ? 0.14 + t * (id === "jack" ? 2.59 : 1.43)
+        : 0;
   const flex = curl ? 0.14 + 2.17 * t : squat ? 1.59 : 0.18;
   const upper = squat ? 1.35 : 0;
   const elbow = shoulder
