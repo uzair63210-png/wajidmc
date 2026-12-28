@@ -41,7 +41,7 @@ export function dashboard(state) {
  <button class="primary" id="start" ${done ? "disabled" : ""}>${icon(done ? "check" : "scan-line")}${done ? "Quest complete" : xp ? "Resume workout" : "Start workout"} ${done ? "" : icon("arrow-right")}</button>
  <small class="center">${icon("camera")} Camera verification required</small>`
  }</article>
- <aside><button class="plan-link" data-page="4">${icon("calendar-days")} ${state.preferences ? "View training plan" : "Set goals & build my week"}${icon("chevron-right")}</button><article><div class="line"><h2>${icon("flame")} Streak</h2><strong class="blue">${streak(state)} ${streak(state) === 1 ? "day" : "days"}</strong></div>
+ <aside><button class="plan-link combat-link" data-page="8">${icon("swords")} 1v1 combat ${icon("chevron-right")}</button><button class="plan-link" data-page="4">${icon("calendar-days")} ${state.preferences ? "View training plan" : "Set goals & build my week"}${icon("chevron-right")}</button><article><div class="line"><h2>${icon("flame")} Streak</h2><strong class="blue">${streak(state)} ${streak(state) === 1 ? "day" : "days"}</strong></div>
  <div class="week">${Array.from({ length: 7 }, (_, i) => {
    const d =
      state.today - ((new Date(state.today * 86400000).getUTCDay() + 6) % 7) + i;

@@ -1,3 +1,4 @@
+import { arena } from "./arena/view.js";
 import { personal } from "./practice/personal.js";
 import { planner } from "./planner/view.js";
 import { controls, player } from "./trainer/player.js";
@@ -87,13 +88,15 @@ function render(guide) {
     "Trainer",
     "Plan",
     "Diet",
+    "Combat",
   ]
     .map(
       (title, i) =>
-        `<button data-page="${i}" class="${(page >= 6 ? 3 : page) === i ? "selected" : ""}">${icon(["layout-dashboard", "history", "trophy", "dumbbell", "calendar-days", "utensils"][i])}${title}</button>`,
+        `<button data-page="${i === 6 ? 8 : i}" class="${(page === 8 ? 6 : page >= 6 ? 3 : page) === i ? "selected" : ""}">${icon(["layout-dashboard", "history", "trophy", "dumbbell", "calendar-days", "utensils", "swords"][i])}${title}</button>`,
     )
     .join("");
-  if (page === 6 || page === 7) {
+  if (page === 8) leavePractice = arena(main, state.preferences?.avoid ?? []);
+  else if (page === 6 || page === 7) {
     leavePractice =
       page === 7
         ? personal(main, { name: guide.title, id: guide.record })

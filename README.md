@@ -1,6 +1,6 @@
 # Ascend
 
-Mobile-friendly fitness web app. Use Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost address printed by Vite. For a phone, serve the production build at the root of an HTTPS site with camera permission enabled.
+Mobile-friendly fitness web app. Use Node 24 and run `npm ci`, then `npm run dev`. Open the localhost address printed by Vite. For a phone, serve the app over HTTPS with camera permission enabled. Combat requires the shared Node server described below.
 
 - `npm test` runs movement and calendar checks.
 - `npm run build` produces the static site in dist.
@@ -11,6 +11,20 @@ Mobile-friendly fitness web app. Use Node 22.12+ and run `npm ci`, then `npm run
 - `src/tracking/movement.js` classifies body positions and counts complete cycles.
 
 Each local day starts a new quest. All three exercises earn one level together. Each missed day costs one level down to level 1. Progress lives in this browser's local storage. Clearing site data resets it.
+
+## Combat
+
+Open **Combat**, choose squats, push-ups or jumping jacks, then select **Find random opponent**. Both players need separate browser profiles or devices connected to the same server. The queue pairs players choosing the same exercise. Chat is available from pairing through the result screen. Either player can mute or block their rival.
+
+Enable your camera to ready up. After both players are ready, a five-second countdown starts a 30-second round. The server accepts complete starting position → active position → starting position cycles during play. The most reps earns 10 combat points, separate from quest XP. The loser may request a rematch and the winner may accept or decline. Either player may request one after a draw, which awards no points. Each rematch needs fresh camera confirmation.
+
+### Running the multiplayer server
+
+- Use Node 24 with built-in SQLite. Run `npm ci`, `npm run build` and `npm start`. The default address is `http://localhost:3000`. Set HOST and PORT to override the bind address. Vite development and preview also include the API. Static-only hosting supports the solo features.
+- For remote play, route the entire site including `/api/arena` through HTTPS to a single process. Preserve the original Host header. Use a persistent, non-public directory for ASCEND_DATA (default `.ascend`). SQLite stores point balances and blocks by hashed browser identity. Clearing the one-year browser cookie loses access to those points and blocks.
+- Matchmaking, active rounds and up to 30 chat messages per room live in memory. The server drops inactive players after 12 seconds. Ready and result screens expire after two minutes. Leaving during a round cancels it. Restarting the server closes matches.
+- Camera images and joint coordinates stay on the device. The browser sends movement phase changes to the server. Camera errors, latency and modified clients can affect scores. Use for casual play. Public deployment should include traffic limits, abuse reporting and moderation appropriate for the audience.
+- Run `npm test` for state and scoring tests. After building, run `node tests/arena-browser.mjs` with Chromium at `/usr/bin/chromium` to test two separate players, simulated landmarks, live scoring, chat, rematch and cleanup against an isolated server.
 
 ## Camera
 
