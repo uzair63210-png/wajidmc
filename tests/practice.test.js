@@ -1,11 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import model from "../src/practice/model.json" with { type: "json" };
-import { features, isHold, moves, predict } from "../src/practice/features.js";
+import {
+  features,
+  isHold,
+  moves,
+  predict,
+  observePose,
+} from "../src/practice/features.js";
 import { session } from "../src/practice/recognition.js";
 import { sample } from "../training/recognition/simulate.mjs";
 
-test("New simulated body profile completes twenty dynamic exercises and times five holds", () => {
+test("New simulated body profile completes 25 dynamic exercises and times six holds", () => {
   for (const id of Object.keys(moves)) {
     const update = session(id);
     let result;
@@ -60,5 +66,48 @@ test("A seated wall hold does not advance boat or reverse plank time", () => {
     const update = session(id);
     for (const [i, m] of sample("wall", 105, 3).entries())
       assert.equal(update(m, 100 * i).held, 0);
+  }
+});
+
+test("Standing calf practice requires a visible heel and toe on the same side", () => {
+  const points = [];
+  for (const [id, x, y] of [
+    [11, 3, 5],
+    [13, 5, 35],
+    [15, 6, 65],
+    [23, 3, 55],
+    [25, 3, 90],
+    [27, 3, 125],
+    [29, 0, 130],
+    [31, 19, 130],
+  ]) {
+    points[id] = { x, y, inside: true, visibility: 1 };
+  }
+  assert(observePose("calf", points));
+  points[31].visibility = 0.3;
+  assert.equal(observePose("calf", points), null);
+  assert.equal(observePose("donkey", points), null);
+});
+test("Unrelated movement and standing still never credit new dynamic patterns", () => {
+  for (const [id, other] of [
+    ["calf", "idle"],
+    ["sidebend", "tee"],
+    ["abduction", "jack"],
+    ["hamcurl", "superman"],
+    ["donkey", "plank"],
+  ]) {
+    const run = session(id);
+    for (const [i, frame] of sample(other, 111, 2465).entries())
+      assert.equal(run(frame, i * 100).reps, 0, id);
+  }
+});
+test("Stress profiles are disjoint from training and retain per-movement coverage", () => {
+  for (const id of Object.keys(moves)) {
+    const matches = Array.from(
+      { length: 12 },
+      (_, i) =>
+        predict(model, sample(id, 300 + i, 1002 * i + 37, null, true)) === id,
+    );
+    assert(matches.filter(Boolean).length >= 8, id);
   }
 });

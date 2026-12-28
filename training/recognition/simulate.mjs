@@ -1,4 +1,4 @@
-import { features, front, moves } from "../../src/practice/features.js";
+import { observePose, front, moves } from "../../src/practice/features.js";
 export function random(seed) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -6,7 +6,7 @@ export function random(seed) {
   };
 }
 // Two-dimensional camera projections, varying proportions, timing, and camera roll.
-export function sample(id, person, seed, phase = null) {
+export function sample(id, person, seed, phase = null, stress = false) {
   const body = random(1037 + person * 7087),
     rng = random(seed);
   const limb = () => 47 + body() * 8;
@@ -21,6 +21,13 @@ export function sample(id, person, seed, phase = null) {
     roll = (rng() - 0.5) * 0.16;
   const period = 1.5 + rng() * 1.6,
     offset = phase ?? rng();
+  const nuisance = random(seed + 0x45a21);
+  const jitter = stress ? 6.5 : 2.5 + nuisance() * 2;
+  const cameraX = stress ? 0.77 + 0.16 * nuisance() : 0.91 + 0.15 * nuisance();
+  const cameraY = 0.97 + 0.06 * nuisance();
+  const occludeFarSide =
+    !front(id) && !["split", "donkey"].includes(id) && nuisance() < 0.28;
+  const paceJitter = stress ? 0.23 : 0.07;
   const forward = front(id) || id === "idle";
   const add = ([x, y], length, degrees) => [
     x + length * Math.sin((degrees * Math.PI) / 180),
@@ -28,7 +35,13 @@ export function sample(id, person, seed, phase = null) {
   ];
   return Array.from({ length: 21 }, (_, j) => {
     const t =
-      (1 - Math.cos(2 * Math.PI * (offset + (j * 0.1) / period))) *
+      (1 -
+        Math.cos(
+          2 *
+            Math.PI *
+            (offset +
+              (j * 0.1 + paceJitter * Math.sin(j * 0.33) * 0.26) / period),
+        )) *
       0.5 *
       amplitude;
     const points = [];
@@ -38,6 +51,7 @@ export function sample(id, person, seed, phase = null) {
         s = add(h, torso, 180),
         k = add(h, thigh, 3),
         a = add(k, shin, 0);
+      if (forward) s[0] = dir * shoulder;
       let upper = forward ? dir * 10 : 5,
         lower = upper + 5;
       if (id === "squat" || id === "wall") {
@@ -127,6 +141,36 @@ export function sample(id, person, seed, phase = null) {
         k = add(h, thigh, 90 + leg);
         a = add(k, shin, 86 + leg);
         upper = lower = id === "reverse" ? 0 : 90;
+      } else if (id === "calf") {
+        // Use the projected heel-to-toe angle below. Ankles and legs
+        // translate together during the rise because the toes stay planted.
+        upper = 8;
+        lower = 12;
+      } else if (id === "hamcurl" || id === "superman") {
+        const lifted = id === "superman";
+        s = add(h, torso, lifted ? 104 : 90);
+        k = add(h, thigh, lifted ? -103 : -90);
+        a = add(k, shin, lifted ? -107 : -90 - 106 * t);
+        upper = lower = lifted ? 102 : 90;
+      } else if (id === "donkey") {
+        s = add(h, torso, 94);
+        upper = lower = 1;
+        const rotation = side ? 85 * t : 0;
+        k = add(h, thigh, -rotation);
+        a = add(k, shin, -89 - rotation);
+      } else if (id === "abduction") {
+        const abduction = side ? 4 + 39 * t : 4;
+        k = add(h, thigh, dir * abduction);
+        a = add(k, shin, dir * abduction);
+      } else if (id === "sidebend") {
+        const bend = (dir * (sign * 31 * t) * Math.PI) / 180;
+        s = [
+          torso * Math.sin(bend * dir) + dir * shoulder * Math.cos(bend),
+          -torso * Math.cos(bend) + shoulder * Math.sin(bend),
+        ];
+        k = add(h, thigh, dir * 5);
+        a = add(k, shin, dir * 5);
+        upper = lower = dir * 8;
       } else if (id === "curl") lower = 10 + 132 * t;
       else if (id === "jack") {
         upper = lower = dir * (7 + 151 * t);
@@ -141,17 +185,24 @@ export function sample(id, person, seed, phase = null) {
       }
       const e = add(s, arm, upper),
         w = add(e, forearm, lower);
-      [s, e, w, h, k, a].forEach(([x, y], i) => {
-        const noise = () => 4 * (rng() - 0.5);
-        points[11 + side + [0, 2, 4, 12, 14, 16][i]] = {
-          x: 240 + sign * (x * Math.cos(roll) - y * Math.sin(roll)) + noise(),
-          y: 240 + y * Math.cos(roll) + x * Math.sin(roll) + noise(),
+      const footAngle = id === "calf" ? 35 * t : 0;
+      const heel = add(a, shin * 0.15, -32 - footAngle);
+      const toe = add(heel, shin * 0.44, 90 - footAngle);
+      // Translating the entire rig leaves normalized pose features unchanged.
+      const rise = id === "calf" ? toe[1] - thigh - shin - shin * 0.127 : 0;
+      [s, e, w, h, k, a, heel, toe].forEach(([x, y], i) => {
+        const noise = () => jitter * (rng() - 0.5);
+        const tx = x * cameraX,
+          ty = (y - rise) * cameraY;
+        points[11 + side + [0, 2, 4, 12, 14, 16, 18, 20][i]] = {
+          x: 240 + sign * (tx * Math.cos(roll) - ty * Math.sin(roll)) + noise(),
+          y: 240 + ty * Math.cos(roll) + tx * Math.sin(roll) + noise(),
           inside: true,
-          visibility: 1,
+          visibility: side && occludeFarSide ? 0.38 : 1,
         };
       });
     }
-    return features(points, front(id));
+    return observePose(id, points);
   });
 }
 export const classes = [...Object.keys(moves), "idle"];

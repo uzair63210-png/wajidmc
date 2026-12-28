@@ -32,23 +32,25 @@ Only the three daily quest movements support camera verification for XP. Other l
 
 Open **Plan** to set your goal, time budget, training days, available gear, experience and movement exclusions. This replaces the default daily quest with scheduled tasks starting this week. The preview shows next Monday through Sunday. A weekly plan uses coached exercises, with automatic alternatives from eligible movements. Keep selections current using Edit plan. Schedule changes apply on Monday. Newly excluded exercises are removed immediately from unfinished days. Each scheduled camera workout earns one level on completion. Rest and practice-only days are protected. Weekly targets adjust with completion and the difficulty rating. The plan is template-based. Browser storage holds preferences and progress.
 
+New profiles default to Balanced. Choose Back, Core, Upper body or Lower body to prioritize accessory work. The planner draws from 21 curated movements, rotates groups on consecutive days and estimates time using a warmup allowance, transitions, rest intervals and three seconds per repetition. Open today's current schedule to run a rest countdown. Existing profiles keep the original eight-exercise selection until edited. Classic retains that selection. These are scheduling heuristics, not measurements of fatigue or medical advice.
+
 ## Catalog provenance
 
-The 929 body guides include 34 original additions and 895 text guides imported from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db/tree/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1) under [The Unlicense](https://github.com/yuhonas/free-exercise-db/blob/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/LICENSE). Rebuild with `node scripts/catalog.mjs path/to/exercises.json` using the upstream dist/exercises.json (SHA-256 92bc8e1dc8f083023edfdf3e10eae7e829e9f64d3d3631d7d268b438b38dc248). Two entries without steps were skipped. Upstream images are excluded. The directory shows reference text, which has not been individually checked by a trainer.
+The 959 body guides include 64 original additions and 895 text guides imported from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db/tree/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1) under [The Unlicense](https://github.com/yuhonas/free-exercise-db/blob/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/LICENSE). Rebuild with `node scripts/catalog.mjs path/to/exercises.json` using the upstream dist/exercises.json (SHA-256 92bc8e1dc8f083023edfdf3e10eae7e829e9f64d3d3631d7d268b438b38dc248). Two entries without steps were skipped. Upstream images are excluded. The directory shows reference text, which has not been individually checked by a trainer.
 
 ## Live coach
 
-Eight original Three.js demonstrations use a joint rig with highlighted muscle groups and optional equipment. Switch avatars, rotate, zoom or play at half speed. Without WebGL2 the 2D demonstrations remain available. Three movements (squats, push-ups, jumping jacks) support live camera practice. Pose estimates drive the demonstration and rule-based cues for partial motion, hip alignment and arm height. Speech depends on browser support. The camera cannot judge all technique errors. No custom classifier has been validated on real users. See [training notes](training/README.md) for the separate offline model pipeline.
+The eight core Three.js demonstrations use a joint rig with highlighted muscle groups and optional equipment. Switch avatars, rotate, zoom or play at half speed. Without WebGL2 the eight core and four face demos have 2D fallbacks. Three movements (squats, push-ups, jumping jacks) support live camera practice. Pose estimates drive the demonstration and rule-based cues for partial motion, hip alignment and arm height. Speech depends on browser support. The camera cannot judge all technique errors. No custom classifier has been validated on real users. See [training notes](training/README.md) for the separate offline model pipeline.
 
 Run `npm test` for progression and pose checks. With the production preview running on localhost:4173, use `node tests/plan-browser.mjs` for the planner, avatar controls and catalog, and `node tests/browser.mjs` for simulated camera access and denial.
 
 Use **Trainer → Muscle explorer** to filter by region, muscle, equipment and difficulty. The 3D map shows approximate surface regions, including projections for deeper muscles. Detailed tags are search heuristics. Run `node training/library/train.mjs` after changing guides or tags to regenerate the TF-IDF index of alternatives. Results share a primary muscle and separate stretching from other activities. Check equipment, difficulty and suitability before substituting.
 
-Eight body demonstrations and four gentle facial movements are animated. The other guides use a static, rotatable map. Face workouts are visual guides only. Run `node tests/explorer-browser.mjs` against the production preview to check mobile navigation and rendering.
+Choose **All guides → 3D movement** or **3D hold** to find 67 guides sharing 31 motion patterns. Each pattern has a demonstration in Camera practice too. Equipment, grip and stance can differ between variants. Use the written setup for each exercise. Switch to the muscle map or hide the viewer at any time. The other guides use a static, rotatable map. The trainer also has four gentle facial animations. Face workouts are visual guides only. Run `node tests/explorer-browser.mjs` against the production preview to check mobile navigation and rendering.
 
 ## Local camera practice
 
-Choose **Trainer → Camera practice** for 20 counted movement patterns and five timed holds. The bundled movement classifier runs on MediaPipe pose features. It was trained on simulated motion, so treat it as experimental. It does not verify equipment, assess safety or award XP. See [training and evaluation](training/recognition/README.md) for reproducible training, limitations and test results.
+Choose **Trainer → Camera practice** for 25 counted movement patterns and six timed holds. The bundled movement classifier runs on MediaPipe pose features. It was trained on simulated motion, so treat it as experimental. It does not verify equipment, assess safety or award XP. See [training and evaluation](training/recognition/README.md) for reproducible training, limitations and test results.
 
 From a guide, use **Teach my camera** to save a personal pose template. The app averages eight frames per position and stores normalized joint coordinates in this browser. A repetition requires returning to the start. A hold accumulates time only while matching the saved pose. Use the same angle with the full body visible. Subtle movements can be missed. Templates reproduce your examples and cannot judge technique. Use **Forget pattern** to remove a template.
 
@@ -64,3 +66,17 @@ All inference runs in the browser. The site serves the local model, runtime and 
 - [USDA FoodData Central SR Legacy, April 2018](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip), public domain. The source zip SHA-256 is b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0. Rebuild 7,793 entries with complete energy and macronutrients using `python3 scripts/foods.py path/to/download.zip` at the project root. Retain the bundled reference IDs for existing diary entries.
 
 Run `node tests/diet-browser.mjs path/to/food.jpg` against the production preview on port 4173 for a local recognition and diary test. Run `node tests/practice-browser.mjs` to test the practice camera separately with a simulated stream.
+
+
+## Design comparison
+
+The comparison used public product documentation and listings, without access to paid programs. Original rig geometry, poses and code are used throughout.
+
+| Reference | Relevant feature | Ascend implementation |
+| --- | --- | --- |
+| [openGym](https://opengym.ch/docs.html) | Adjustable exercise demo visibility | Movement, anatomy and hidden views plus a collapsible camera demo |
+| [FIT40 on Google Play](https://play.google.com/store/apps/details?id=com.trainerize.fit40) | Guided home workouts | Bodyweight sessions with optional gear and a short-session setting |
+| [Fitbod](https://help.fitbod.me/hc/en-us/articles/360006269014-Muscle-Recovery) | Per-muscle recovery estimates from logged work | Different groups on adjacent scheduled days within the week, using planned activity only |
+| [Hevy](https://hevyapp.com/features/exercise-programming-options) | Automatic rest after a set | Manual rest countdown for today's scheduled exercises |
+
+Run `node tests/poses-browser.mjs` to render a contact sheet of the practice rig. Set the SHEET environment variable to choose an output path.

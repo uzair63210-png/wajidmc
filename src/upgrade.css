@@ -196,3 +196,31 @@ dialog.live {
     padding: 16px;
   }
 }
+.week-note {
+  margin: 16px 0;
+  padding: 18px;
+}
+.week-note p {
+  margin-bottom: 0;
+}
+.agenda button.rest-start {
+  color: #88bbff;
+  margin-top: 5px;
+  padding: 6px 0;
+  border: 0;
+  font-size: 13px;
+}
+.rest-clock:not([hidden]) {
+  display: flex;
+  position: fixed;
+  bottom: 90px;
+  z-index: 9;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #193459;
+  border: 1px solid #477cbd;
+  padding: 14px 20px;
+  gap: 24px;
+  border-radius: 14px;
+  white-space: nowrap;
+}

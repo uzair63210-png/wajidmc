@@ -76,7 +76,7 @@ try {
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   await page.click('[data-page="3"]');
   await page.click("#practice");
-  assert.equal(await page.locator("#practice-move option").count(), 25);
+  assert.equal(await page.locator("#practice-move option").count(), 31);
   await page.click(".practice .primary");
   await page.waitForFunction(
     () => document.querySelector(".practice video").srcObject?.active,

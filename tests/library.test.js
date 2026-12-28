@@ -10,7 +10,7 @@ import { snapshot, fit, matcher } from "../src/practice/personal.js";
 const records = [...catalog, ...extra].map(annotate);
 test("all guides have valid alternatives and camera links", () => {
   const byId = new Map(records.map((r) => [r.id, r]));
-  assert.equal(byId.size, 929);
+  assert.equal(byId.size, 959);
   for (const r of records) {
     assert.ok(r.areas.length && neighbors[r.id]?.length, r.name);
     if (r.pattern) assert.ok(moves[r.pattern], r.name);

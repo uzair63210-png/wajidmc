@@ -1,6 +1,8 @@
+import { animated } from "./rig/animated.js";
+import { isHold } from "../practice/features.js";
 import { extra } from "./supplement.js";
 import { annotate, cues, regions, focus as targets } from "./anatomy.js";
-import { controls, player } from "./player.js";
+import { guideDemo } from "./demo.js";
 import { moves } from "../practice/features.js";
 import "./catalog.css";
 const label = {
@@ -84,6 +86,12 @@ export async function catalog(root, back, state, initial) {
   const muscles = select("All muscles", groups),
     tools = select("All equipment", (r) => [r.equipment]),
     levels = select("All levels", (r) => [r.level]);
+  const media = select("All guides", (r) => [
+    ...(r.pattern ? ["Camera practice"] : []),
+    ...(animated.includes(r.pattern)
+      ? [isHold(r.pattern) ? "3D hold" : "3D movement"]
+      : []),
+  ]);
   for (const region of ["", ...Object.keys(regions)]) {
     const b = document.createElement("button");
     b.textContent = region || "Full body";
@@ -116,14 +124,14 @@ export async function catalog(root, back, state, initial) {
     );
     const box = document.createElement("div");
     box.className = "guide-body";
-    box.innerHTML = `<div class="guide-layout"><div><div class="stage"><canvas width="720" height="620" aria-label="Muscle map"></canvas>${controls}</div><small>Highlighted region · ${focus.join(", ")}. Deep muscles are shown on the surface.</small></div>
+    box.innerHTML = `<div class="guide-layout"><div class="guide-demo"></div>
  <div><small>${r.level} · ${gear(r)} · ${r.category}</small>
  <p>Primary · ${r.primaryMuscles.join(", ")}${r.secondaryMuscles.length ? "<br>Supporting · " + r.secondaryMuscles.join(", ") : ""}</p>
  <div class="areas"></div><ol></ol><p class="tip"></p></div></div>
  <div class="actions"></div>
  <h3>Alternative exercises</h3><select aria-label="Alternative equipment"></select><div class="substitutes"></div>`;
     entry.append(box);
-    player(box, "anatomy", focus, rear ? 180 : 0)(0);
+    guideDemo(box.querySelector(".guide-demo"), r, focus, rear);
     for (const group of r.details) {
       const chip = document.createElement("button");
       chip.textContent = group;
@@ -199,6 +207,7 @@ export async function catalog(root, back, state, initial) {
         muscles.match(r) &&
         tools.match(r) &&
         levels.match(r) &&
+        media.match(r) &&
         (!q ||
           normalize([r.name, ...groups(r), ...r.areas].join(" ")).includes(q)),
     );
@@ -230,7 +239,7 @@ export async function catalog(root, back, state, initial) {
     if (!r) return;
     let entry = results.querySelector('[data-id="' + CSS.escape(id) + '"]');
     if (!entry) {
-      tools.field.value = levels.field.value = "";
+      tools.field.value = levels.field.value = media.field.value = "";
       areas.firstChild.click();
       entry = results.querySelector('[data-id="' + CSS.escape(id) + '"]');
     }

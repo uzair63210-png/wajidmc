@@ -1,11 +1,11 @@
 {
-  "schema": "ascend-window-3",
+  "schema": "ascend-window-4",
   "source": "simulated pose sequences",
   "trainProfiles": 80,
   "testProfiles": 20,
-  "train": 12480,
-  "test": 3120,
-  "correct": 3119,
+  "train": 15360,
+  "test": 3840,
+  "correct": 3839,
   "summary": {
     "squat": {
       "squat": 120
@@ -68,6 +68,24 @@
     "kickback": {
       "kickback": 120
     },
+    "calf": {
+      "calf": 120
+    },
+    "hamcurl": {
+      "hamcurl": 120
+    },
+    "abduction": {
+      "abduction": 120
+    },
+    "sidebend": {
+      "sidebend": 120
+    },
+    "donkey": {
+      "donkey": 120
+    },
+    "superman": {
+      "superman": 120
+    },
     "boat": {
       "boat": 120
     },
@@ -85,6 +103,125 @@
     },
     "idle": {
       "idle": 120
+    }
+  },
+  "stress": {
+    "test": 3840,
+    "correct": 3758,
+    "rejected": 82,
+    "wrong": 0,
+    "summary": {
+      "squat": {
+        "squat": 119,
+        "unknown": 1
+      },
+      "push": {
+        "push": 119,
+        "unknown": 1
+      },
+      "jack": {
+        "jack": 118,
+        "unknown": 2
+      },
+      "curl": {
+        "curl": 119,
+        "unknown": 1
+      },
+      "press": {
+        "press": 120
+      },
+      "raise": {
+        "raise": 120
+      },
+      "row": {
+        "row": 118,
+        "unknown": 2
+      },
+      "seated": {
+        "seated": 120
+      },
+      "lat": {
+        "lat": 120
+      },
+      "hinge": {
+        "hinge": 115,
+        "unknown": 5
+      },
+      "upright": {
+        "upright": 120
+      },
+      "straight": {
+        "straight": 119,
+        "unknown": 1
+      },
+      "bridge": {
+        "bridge": 119,
+        "unknown": 1
+      },
+      "split": {
+        "split": 119,
+        "unknown": 1
+      },
+      "extension": {
+        "extension": 118,
+        "unknown": 2
+      },
+      "legraise": {
+        "legraise": 120
+      },
+      "crunch": {
+        "crunch": 120
+      },
+      "floorpress": {
+        "floorpress": 120
+      },
+      "overhead": {
+        "overhead": 113,
+        "unknown": 7
+      },
+      "kickback": {
+        "kickback": 116,
+        "unknown": 4
+      },
+      "calf": {
+        "calf": 120
+      },
+      "hamcurl": {
+        "hamcurl": 120
+      },
+      "abduction": {
+        "abduction": 120
+      },
+      "sidebend": {
+        "sidebend": 120
+      },
+      "donkey": {
+        "donkey": 119,
+        "unknown": 1
+      },
+      "superman": {
+        "superman": 120
+      },
+      "boat": {
+        "boat": 97,
+        "unknown": 23
+      },
+      "reverse": {
+        "reverse": 120
+      },
+      "plank": {
+        "plank": 120
+      },
+      "wall": {
+        "wall": 120
+      },
+      "tee": {
+        "tee": 120
+      },
+      "idle": {
+        "idle": 90,
+        "unknown": 30
+      }
     }
   }
 }

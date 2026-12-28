@@ -42,17 +42,17 @@ export const cues = {
 export const focus = {
   Back: {
     "Latissimus dorsi":
-      /pulldown|pull[- ]?up|chin[- ]?up|pullover|pull ups|chin$|chins|rope climb|\brows?\b/i,
+      /pulldown|pull[- ]?up|chin[- ]?up|pullover|pull ups|mixed grip chin$|chins|rope climb|\brows?\b/i,
     "Teres major":
-      /pulldown|pull[- ]?up|chin[- ]?up|pullover|pull ups|chin$|chins|dumbbell row/i,
+      /pulldown|pull[- ]?up|chin[- ]?up|pullover|pull ups|mixed grip chin$|chins|dumbbell row/i,
     Rhomboids:
       /rhomboid|\brows?\b|face pull|band pull apart|prone [wt] raise|snow angel|reverse fly|middle back shrug/i,
     "Upper trapezius":
-      /shrug|upright (?:barbell |cable )?row|farmer|high pull|suitcase carry/i,
+      /shrug|upright (?:barbell |cable )?row|farmer|high pulls?\b|suitcase carry/i,
     "Middle trapezius":
       /\brows?\b|prone [tw] raise|snow angel|face pull|reverse fly|middle back|band pull apart/i,
     "Lower trapezius":
-      /prone [yw] raise|scapular pull|wall slide|snow angel|lat pulldown|pullups|scaption/i,
+      /prone [yw] raise|scapular pull|wall slide|wall y lift|snow angel|lat pulldown|pullups|scaption/i,
     "Erector spinae":
       /deadlift|good morning|hyperextension|superman|rack pull|bird dog|bent over .*row/i,
     Multifidus:
@@ -63,17 +63,18 @@ export const focus = {
       /external rotation|cuban press|face pull|prone w raise/i,
   },
   Chest: {
-    "Upper pectorals": /incline.*(press|fly)|low cable crossover/i,
+    "Upper pectorals":
+      /incline.*(press|fly)|low cable crossover|low-to-high band chest press/i,
     "Sternal pectorals":
-      /bench press|push[- ]?up|floor press|chest press|dumbbell fly|cable crossover|pec deck/i,
+      /squeeze press|bench press|push[- ]?up|floor press|chest press|dumbbell fly|cable crossover|pec deck/i,
     "Serratus anterior":
-      /wall slide|scapular push|shoulder raise|push.up plus/i,
+      /wall slide|scapular push|shoulder raise|serratus reach|push.up plus/i,
   },
   Shoulders: {
     "Anterior deltoid":
       /front (?!leg).*raise|shoulder press|military press|arnold press|front deltoid/i,
     "Lateral deltoid":
-      /lateral raise|side lateral|upright (?:barbell |cable )?row|t hold|scaption/i,
+      /lateral raise|side lateral|upright (?:barbell |cable )?row|\bt hold|scaption/i,
     "Posterior deltoid":
       /rear delt|rear lateral|face pull|reverse fly|back fly|band pull apart|prone t raise/i,
     "Rotator cuff":
@@ -87,26 +88,27 @@ export const focus = {
       /overhead.*(?:extension|tricep)|standing dumbbell triceps extension|seated triceps press|skull crusher/i,
     "Triceps lateral & medial heads":
       /tricep|pushdown|bench dip|close.grip bench|skull crusher/i,
-    "Wrist flexors": /palms.up.*wrist|finger curl|cable wrist curl/i,
+    "Wrist flexors":
+      /wrist flexor|palms?.up.*wrist|finger curl|cable wrist curl/i,
     "Wrist extensors": /palms.down.*wrist|reverse.*wrist|wrist extensor/i,
     Brachioradialis: /hammer curl|reverse curl|zottman/i,
   },
   Core: {
     "Rectus abdominis":
-      /crunch|sit.up|(?:lying|hanging) leg raise|ab roll|ab wheel|boat hold/i,
+      /crunch|sit.up|(?:lying|hanging) leg raise|ab roll|ab wheel|heel taps|boat hold/i,
     Obliques:
       /side bend|windmill|side bridge|oblique|side plank|russian twist|wood chop|pallof/i,
     "Transverse abdominis":
-      /plank|bird dog|dead bug|pallof|bear hover|suitcase carry/i,
+      /plank|bird dog|dead bug|pallof|heel taps|bear hover|suitcase carry/i,
   },
   Hips: {
     "Gluteus maximus":
-      /glute|deadlift|squat|lunge|hip thrust|hip extension|step.up|butt lift/i,
+      /glute|deadlift|squat|lunge|hip thrust|hip extension|step.up|butt lift|donkey kick/i,
     "Gluteus medius & minimus":
       /clamshell|hip abduct|monster walk|side leg raise|side bridge|thigh abductor|side plank/i,
     "Hip adductors": /adduct|sumo|plie|wide stance|side lunge/i,
     "Hip flexors":
-      /hanging.*raise|(?:front|lying) leg raise|mountain climber|boat hold/i,
+      /hanging.*raise|(?:front|lying) leg raise|mountain climber|hip flexion|boat hold/i,
   },
   Legs: {
     "Vasti & rectus femoris":
@@ -114,31 +116,39 @@ export const focus = {
     "Biceps femoris":
       /leg curl|hamstring|romanian deadlift|glute.ham|stiff.leg/i,
     "Semitendinosus & semimembranosus":
-      /leg curl|walkout|romanian deadlift|glute.ham|good morning/i,
+      /leg curl|hamstring curl|walkout|romanian deadlift|glute.ham|good morning/i,
     Gastrocnemius:
       /standing calf|donkey calf|calf press|(?<!reverse )calf raise|jump rope/i,
-    Soleus: /seated calf|bent.knee calf|calf press|standing calf/i,
-    "Tibialis anterior": /tibialis|heel walk|reverse calf/i,
+    Soleus:
+      /seated .*calf|seated calf|soleus raise|bent.knee calf|calf press|standing calf/i,
+    "Tibialis anterior": /dorsiflexion|tibialis|heel walk|reverse calf/i,
   },
   Neck: {
     "Deep neck flexors": /chin tuck|chin nod|isometric neck exercise . front/i,
     "Neck extensors":
-      /face down plate neck|neck harness|head harness|isometric neck exercise . front/i,
-    "Lateral neck muscles": /neck exercise . sides|side neck|neck stretch/i,
+      /neck extension isometric|face down plate neck|neck harness|head harness|isometric neck exercise . front/i,
+    "Lateral neck muscles":
+      /neck exercise . sides|lateral neck isometric|side neck|neck stretch/i,
   },
 };
 export const patterns = {
-  row: /^(Bent Over (Barbell|Two-Dumbbell) Row.*|Smith Machine Bent Over Row|Reverse Grip Bent-Over Rows)$/i,
+  calf: /^(Supported standing calf raise|Standing Calf Raises|Standing Dumbbell Calf Raise)$/,
+  hamcurl: /^(Prone hamstring curl|Lying Leg Curls)$/,
+  abduction: /^Side Leg Raises$/,
+  sidebend: /^(Standing side bend|Dumbbell Side Bend)$/,
+  donkey: /^Donkey kick$/,
+  superman: /^Superman hold$/,
+  row: /^(Bent-over band row|Bent Over (Barbell|Two-Dumbbell) Row.*|Smith Machine Bent Over Row|Reverse Grip Bent-Over Rows)$/i,
   seated: /^(Seated Cable Rows|Seated band row)$/,
   lat: /^(Wide-Grip Lat Pulldown|Close-Grip Front Lat Pulldown|V-Bar Pulldown|Underhand Cable Pulldowns)$/,
   hinge: /^(Romanian Deadlift|Stiff-Legged Dumbbell Deadlift)$/,
   upright: /upright (cable |barbell )?row/i,
-  straight: /^(Rope )?Straight-Arm Pulldown$/,
+  straight: /^(?:Rope |Standing band )?Straight-Arm Pulldown$/i,
   squat:
     /^(Barbell |Bodyweight |Dumbbell |Goblet |Front Barbell |Wide Stance Barbell |Narrow Stance |Chair )Squat$/,
   push: /^Pushups$/,
   jack: /^Jumping Jacks$/,
-  curl: /^(Barbell Curl|Dumbbell Bicep Curl|Hammer Curls)$/,
+  curl: /^(Standing band biceps curl|Barbell Curl|Dumbbell Bicep Curl|Hammer Curls)$/,
   press:
     /^(Standing Military Press|Standing Dumbbell Press|Dumbbell Shoulder Press)$/,
   raise: /^(Side Lateral Raise|Lateral Raise - With Bands)$/,
@@ -147,7 +157,7 @@ export const patterns = {
   tee: /^Standing T hold$/,
   bridge: /^(Butt Lift \(Bridge\)|Barbell Glute Bridge)$/,
   split: /^Supported split squat$/,
-  extension: /^Leg Extensions$/,
+  extension: /^(Leg Extensions|Seated leg extension)$/,
   legraise: /^Flat Bench Lying Leg Raise$/,
   crunch: /^Crunches$/,
   floorpress: /^Dumbbell Floor Press$/,
@@ -168,6 +178,33 @@ export function annotate(r) {
           /upright .*row/i.test(r.name) &&
           area === "Back" &&
           title !== "Upper trapezius"
+        )
+          return false;
+        // Compound names often mention the equipment, not the movement.
+        if (title === "Vasti & rectus femoris" && /calf press/i.test(r.name))
+          return false;
+        if (
+          title === "Sternal pectorals" &&
+          /handstand|scapular push|leg-over floor/i.test(r.name)
+        )
+          return false;
+        if (
+          title === "Gastrocnemius" &&
+          /seated|bent.knee|reverse/i.test(r.name)
+        )
+          return false;
+        if (
+          title === "Gluteus maximus" &&
+          /clamshell|hip abduction/i.test(r.name)
+        )
+          return false;
+        if (title === "Upper trapezius" && /middle back shrug/i.test(r.name))
+          return false;
+        if (title === "Lateral deltoid" && /rear lateral/i.test(r.name))
+          return false;
+        if (
+          title === "Triceps lateral & medial heads" &&
+          /cable incline pushdown/i.test(r.name)
         )
           return false;
         return re.test(r.name);

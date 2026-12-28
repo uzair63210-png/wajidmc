@@ -1,12 +1,13 @@
+import { accessories, groupOf, excluded } from "./accessories.js";
 import { lessons, available } from "../trainer/library.js";
 export const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export const monday = (d) => d - ((d + 3) % 7);
 export const restrictions = {
-  "Knee or hip loading": ["squat", "chair", "jack"],
-  "Wrist loading": ["push", "curl", "band", "raise"],
-  "Overhead or shoulder loading": ["jack", "push", "raise"],
+  "Knee or hip loading": ["squat", "chair", "jack", ...excluded("k")],
+  "Wrist loading": ["push", "curl", "band", "raise", ...excluded("w")],
+  "Overhead or shoulder loading": ["jack", "push", "raise", ...excluded("s")],
   "Jumping or impact": ["jack"],
-  "Calf or ankle loading": ["jack", "calf", "squat", "chair"],
+  "Calf or ankle loading": ["jack", "calf", "squat", "chair", ...excluded("a")],
 };
 export const defaults = {
   goal: "General fitness",
@@ -18,7 +19,9 @@ export const defaults = {
   difficulty: "Comfortable",
 };
 export function options(profile) {
-  return lessons.filter(
+  const extended = profile.focus && profile.focus !== "Classic";
+  const library = extended ? [...lessons, ...accessories] : lessons;
+  return library.filter(
     (l) => available(l, profile.gear) && !profile.avoid.includes(l.id),
   );
 }
@@ -46,6 +49,9 @@ export function buildWeek(start, profile, history) {
   const difficulty = { Beginner: 1, Intermediate: 1.3, Advanced: 1.6 }[
     profile.experience
   ];
+  const lastGroup = new Map(),
+    used = new Map();
+  const extended = profile.focus && profile.focus !== "Classic";
   return Array.from({ length: 7 }, (_, i) => {
     const slot = profile.days.indexOf(i);
     if (slot < 0) return { date: start + i, items: [] };
@@ -59,17 +65,65 @@ export function buildWeek(start, profile, history) {
       0,
       2,
     );
-    if (optional.length && profile.minutes >= 20)
+    if (extended) {
+      // Give adjacent training days a lighter prescription, and prioritize
+      // movement groups that have not been scheduled in the last 24 hours.
+      const adjacent = profile.days.includes((i + 6) % 7);
+      if (adjacent) {
+        const fresh = rotate(pool, slot % Math.max(pool.length, 1)).find(
+          (l) => lastGroup.get(groupOf(l)) !== i - 1,
+        );
+        selected.splice(0, selected.length, ...(fresh ? [fresh] : []));
+      }
+      if (profile.minutes === 10 && optional.length && selected.length > 1)
+        selected.pop();
+      const target =
+        profile.minutes === 30 ? 4 : profile.minutes === 20 ? 3 : 2;
+      const score = (l) => {
+        const group = groupOf(l);
+        return (
+          (group === profile.focus ? 10 : 0) +
+          (lastGroup.has(group) ? 0 : 4) +
+          (l.gear ? 1 : 0) -
+          (used.get(l.id) ?? 0) * 3 -
+          (lastGroup.get(group) === i - 1 ? 15 : 0)
+        );
+      };
+      while (selected.length < target) {
+        const next = optional
+          .filter(
+            (l) =>
+              !selected.some((x) => groupOf(x) === groupOf(l)) &&
+              (!adjacent || lastGroup.get(groupOf(l)) !== i - 1),
+          )
+          .sort((a, b) => score(b) - score(a))[0];
+        if (!next) break;
+        selected.push(next);
+      }
+      for (const l of selected) {
+        lastGroup.set(groupOf(l), i);
+        used.set(l.id, (used.get(l.id) ?? 0) + 1);
+      }
+    } else if (optional.length && profile.minutes >= 20)
       selected.push(optional[slot % optional.length]);
     const items = selected.map((l) => {
       const base = { push: 4, jack: 12, squat: 8 }[l.id] ?? 8;
       const factor =
         { Strength: 0.8, Endurance: 1.3, "Fat loss": 1.15 }[profile.goal] ?? 1;
+      const reps = Math.max(
+        1,
+        Math.round((l.hold ? 15 : base) * difficulty * scale * factor),
+      );
+      // Reserve two minutes to warm up and 20 seconds per transition.
+      const budget = (profile.minutes * 60 - 120) / selected.length - 20;
+      const maxSets = Math.floor(
+        (budget + rest) / ((l.hold ? reps : reps * 3) + rest),
+      );
       return {
         id: l.id,
         quest: l.quest,
-        sets,
-        reps: Math.max(1, Math.round(base * difficulty * scale * factor)),
+        sets: extended ? Math.max(1, Math.min(sets, maxSets)) : sets,
+        reps,
         rest,
       };
     });

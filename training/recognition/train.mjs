@@ -4,7 +4,7 @@ import { classes, sample } from "./simulate.mjs";
 
 const mean = (rows) =>
   rows[0].map((_, i) => rows.reduce((sum, r) => sum + r[i], 0) / rows.length);
-function dataset(start, n) {
+function dataset(start, n, stress = false) {
   return classes.flatMap((id, index) =>
     Array.from({ length: n * 6 }, (_, j) => {
       const subject = start + Math.floor(j / 6);
@@ -12,6 +12,8 @@ function dataset(start, n) {
         id,
         subject,
         55771 * (index + 1) + 13709 * subject + 764147 * (j % 6),
+        null,
+        stress,
       );
       return { id, frames, x: summarize(frames) };
     }),
@@ -54,6 +56,23 @@ for (const row of test) {
   outcomes[prediction] = (outcomes[prediction] ?? 0) + 1;
 }
 const correct = classes.reduce((sum, id) => sum + (summary[id][id] ?? 0), 0);
+// A second split uses stronger foreshortening, keypoint jitter and tempo changes
+// outside the normal training distribution. Report rejects separately.
+const stress = dataset(200, 20, true);
+const stressSummary = {};
+for (const row of stress) {
+  const prediction = predict(model, row.frames);
+  const outcomes = (stressSummary[row.id] ??= {});
+  outcomes[prediction] = (outcomes[prediction] ?? 0) + 1;
+}
+const stressCorrect = classes.reduce(
+  (sum, id) => sum + (stressSummary[id][id] ?? 0),
+  0,
+);
+const rejected = classes.reduce(
+  (sum, id) => sum + (stressSummary[id].unknown ?? 0),
+  0,
+);
 const report = {
   schema,
   source: model.source,
@@ -63,6 +82,13 @@ const report = {
   test: test.length,
   correct,
   summary,
+  stress: {
+    test: stress.length,
+    correct: stressCorrect,
+    rejected,
+    wrong: stress.length - stressCorrect - rejected,
+    summary: stressSummary,
+  },
 };
 console.log(report);
 writeFileSync("src/practice/model.json", JSON.stringify(model, null, 2) + "\n");

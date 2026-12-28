@@ -4,7 +4,20 @@ import { predict, isHold } from "./features.js";
 // Require an excursion and return. A model match alone cannot add a rep.
 function endpoints(
   id,
-  [knee, elbow, arm, vertical, wrist, alignment, footHeight],
+  [
+    knee,
+    elbow,
+    arm,
+    vertical,
+    wrist,
+    alignment,
+    footHeight,
+    stance,
+    ,
+    slope,
+    lean,
+    asymmetry,
+  ],
   spread,
 ) {
   switch (id) {
@@ -69,6 +82,40 @@ function endpoints(
         elbow < 0.66 && vertical < 0.71,
         elbow > 0.83 && arm < 0.26 && vertical < 0.71,
       ];
+    case "calf":
+      return [
+        slope < 0.18 && knee > 0.82,
+        slope > 0.35 && knee > 0.82 && vertical > 0.9,
+      ];
+    case "hamcurl":
+      return [
+        knee > 0.83 && vertical < 0.2,
+        knee < 0.62 && footHeight > 0.42 && vertical < 0.22,
+      ];
+    case "abduction":
+      return [
+        stance < 0.73,
+        stance > 1.02 && knee > 0.78 && vertical > 0.92 && lean < 0.25,
+      ];
+    case "sidebend":
+      return [
+        lean < 0.13 && vertical > 0.94,
+        lean > 0.33 && knee > 0.78 && stance < 1.05,
+      ];
+    case "donkey":
+      return [
+        asymmetry < 0.27 && vertical < 0.3,
+        asymmetry > 0.74 && vertical < 0.29 && knee < 0.75,
+      ];
+    case "superman":
+      return [
+        false,
+        vertical < 0.47 &&
+          knee > 0.83 &&
+          footHeight > 0.13 &&
+          arm > 0.75 &&
+          elbow > 0.78,
+      ];
     case "boat":
       return [
         false,
@@ -91,7 +138,11 @@ function endpoints(
     case "tee":
       return [
         false,
-        arm > 0.42 && arm < 0.58 && elbow > 0.78 && vertical > 0.8,
+        arm > 0.4 &&
+          arm < 0.66 &&
+          Math.abs(wrist) < 0.24 &&
+          elbow > 0.78 &&
+          vertical > 0.8,
       ];
     case "wall":
       return [false, knee > 0.35 && knee < 0.65 && vertical > 0.8];

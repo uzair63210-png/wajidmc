@@ -56,3 +56,15 @@
     width: 100%;
   }
 }
+.practice-demo summary {
+  cursor: pointer;
+  color: #94c8ff;
+  font-size: 14px;
+  padding: 10px 0;
+}
+.practice-demo .playback input {
+  min-width: 0;
+}
+.practice-grid > div {
+  min-width: 0;
+}

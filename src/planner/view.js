@@ -1,3 +1,4 @@
+import { accessories, focuses, groupOf } from "./accessories.js";
 import { lessons, equipment } from "../trainer/library.js";
 import {
   defaults,
@@ -9,6 +10,7 @@ import {
   updateProfile,
 } from "./schedule.js";
 import { dateLabel } from "../dashboard.js";
+const library = [...lessons, ...accessories];
 const select = (label, key, values, p) =>
   `<label>${label}<select name="${key}">${values.map((v) => `<option ${v === p[key] ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
 const checks = (label, key, values, chosen) =>
@@ -19,6 +21,7 @@ export function planner(root, s, save, open) {
     root.innerHTML = `<article class="preferences"><div class="eyebrow">TRAINING PROFILE</div><h2>What’s your goal?</h2>
  <form><div class="fields">
  ${select("Main goal", "goal", ["General fitness", "Strength", "Build muscle", "Endurance", "Fat loss"], p)}
+ ${select("Training focus", "focus", focuses, p)}
  ${select("Experience", "experience", ["Beginner", "Intermediate", "Advanced"], p)}
  ${select("Time available (minutes)", "minutes", [10, 20, 30], p)}
  ${select("Last week felt", "difficulty", ["Comfortable", "Too easy", "Too hard"], p)}</div>
@@ -33,7 +36,7 @@ export function planner(root, s, save, open) {
  ${checks(
    "Other exercises to skip",
    "skip",
-   lessons.map((l) => l.name),
+   library.map((l) => l.name),
    p.skip ?? [],
  )}
  <p role="alert"></p><button class="primary">Build my week</button></form></article>`;
@@ -44,6 +47,7 @@ export function planner(root, s, save, open) {
       const limits = all("limits"),
         skip = all("skip");
       const preferences = {
+        focus: data.get("focus"),
         goal: data.get("goal"),
         experience: data.get("experience"),
         minutes: Number(data.get("minutes")),
@@ -54,7 +58,7 @@ export function planner(root, s, save, open) {
         skip,
         avoid: [
           ...limits.flatMap((v) => restrictions[v]),
-          ...lessons.filter((l) => skip.includes(l.name)).map((l) => l.id),
+          ...library.filter((l) => skip.includes(l.name)).map((l) => l.id),
         ],
       };
       if (!preferences.days.length) {
@@ -75,6 +79,9 @@ export function planner(root, s, save, open) {
  ${s.week?.length ? '<button id="switch" class="link">' + (current ? "View next week" : "View current schedule") + "</button>" : ""}
  <p>New restrictions apply immediately. Other changes start next Monday. Rest days protect your streak. Only camera sets count toward XP.</p>
  ${!options(p).some((l) => l.quest != null) ? "<p>No camera exercises match your restrictions. Practice is optional and your level is protected.</p>" : ""}
+ <article class="week-note"><div class="eyebrow">${days.filter((d) => d.items.length).length} TRAINING DAYS · ${days.reduce((n, d) => n + d.items.reduce((sum, item) => sum + item.sets, 0), 0)} SETS</div>
+ <p>Start with easy movement and a light rehearsal. Leave a few comfortable reps in reserve. Rest longer if needed.</p>
+ <div class="rest-clock" hidden><span role="timer"></span><button class="link">End rest</button></div></article>
  <div class="agenda">${days
    .map(
      (
@@ -84,20 +91,48 @@ export function planner(root, s, save, open) {
    d.items.length
      ? d.items
          .map((item) => {
-           const l = lessons.find((l) => l.id === item.id);
-           return `<button data-guide="${l.id}"><strong>${l.name}</strong><small>${item.sets} × ${item.reps} · ${item.rest}s rest · ${l.quest == null ? "Optional" : "Camera"}</small></button>`;
+           const l = library.find((l) => l.id === item.id);
+           return `<button data-guide="${l.id}"><strong>${l.name}</strong><small>${item.sets} × ${item.reps}${l.hold ? " sec" : " reps"} · ${groupOf(l)} · ${item.rest}s rest · ${l.quest == null ? "Optional" : "Camera"}</small></button>${d.date === s.today ? '<button class="rest-start" data-rest="' + item.rest + '">Start rest · ' + item.rest + "s</button>" : ""}`;
          })
          .join("")
      : "<p>Recovery day</p>"
  }</article>`,
    )
    .join("")}</div>`;
+    const clock = root.querySelector(".rest-clock");
+    let timer;
+    function stop() {
+      clearInterval(timer);
+      clock.hidden = true;
+    }
+    clock.querySelector("button").onclick = stop;
+    for (const button of root.querySelectorAll("[data-rest]"))
+      button.onclick = () => {
+        stop();
+        const end = Date.now() + Number(button.dataset.rest) * 1000;
+        clock.hidden = false;
+        function tick() {
+          const left = Math.ceil((end - Date.now()) / 1000);
+          if (!clock.isConnected || left <= 0) clearInterval(timer);
+          clock.querySelector("span").textContent =
+            left > 0 ? "Rest · " + left + "s" : "Rest complete";
+        }
+        timer = setInterval(tick, 250);
+        tick();
+      };
     root.querySelector("#settings").onclick = edit;
     const toggle = root.querySelector("#switch");
     if (toggle) toggle.onclick = () => show(!current);
     root
       .querySelectorAll("[data-guide]")
-      .forEach((b) => (b.onclick = () => open(b.dataset.guide)));
+      .forEach(
+        (b) =>
+          (b.onclick = () =>
+            open(
+              accessories.find((l) => l.id === b.dataset.guide) ??
+                b.dataset.guide,
+            )),
+      );
   }
   if (s.preferences) show();
   else edit();

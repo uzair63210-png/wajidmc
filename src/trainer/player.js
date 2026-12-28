@@ -16,6 +16,16 @@ export function player(root, id, muscles = [], rotation = 0) {
   let rig,
     t = 0,
     warning = false;
+  const canDraw2D = [
+    "squat",
+    "jack",
+    "push",
+    "band",
+    "calf",
+    "chair",
+    "curl",
+    "raise",
+  ].includes(id);
   const paint = () => {
     if (rig)
       rig.draw(t, {
@@ -26,7 +36,7 @@ export function player(root, id, muscles = [], rotation = 0) {
         muscles,
       });
     else if (id.startsWith("face-")) portrait(canvas, id, t);
-    else if (id !== "anatomy") fallback(canvas, id, t);
+    else if (canDraw2D) fallback(canvas, id, t);
   };
   controls.oninput = () => {
     localStorage.setItem("coach", avatar.value);
@@ -56,8 +66,11 @@ export function player(root, id, muscles = [], rotation = 0) {
       rig?.dispose();
       rig = null;
       console.warn("Using 2D coach", error);
-      if (id === "anatomy") canvas.closest(".stage").hidden = true;
-      else if (canvas.isConnected) paint();
+      if (!canDraw2D && !id.startsWith("face-") && canvas.isConnected) {
+        const stage = canvas.closest(".stage");
+        stage.textContent =
+          "3D view needs WebGL. Follow the instructions below.";
+      } else if (canvas.isConnected) paint();
     }
   }
   init();

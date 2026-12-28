@@ -89,3 +89,31 @@
     padding: 12px;
   }
 }
+.demo-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #0b1527;
+}
+.demo-tabs button {
+  flex: 1;
+  color: #acbfdc;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 2px;
+  border-radius: 9px;
+}
+.demo-tabs [aria-pressed="true"] {
+  background: #224884;
+  color: white;
+}
+.guide-demo .playback input {
+  min-width: 0;
+}
+.training-links {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}

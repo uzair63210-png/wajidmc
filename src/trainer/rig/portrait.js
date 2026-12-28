@@ -52,25 +52,27 @@ export function portrait(head, id, { assets, group, color, mesh, oval, skin }) {
     lock.rotation.z = -0.56 + 0.065 * i;
     lock.rotation.x = 0.22;
   }
-  const cheeks = [],
-    eyes = [],
+  // Smoothly inflate the existing cheek surface, leaving lips and lids anchored.
+  const cheeks = [];
+  if (close) {
+    for (let i = 0; i < vertices.count; i++) {
+      const x = vertices.getX(i),
+        y = vertices.getY(i),
+        z = vertices.getZ(i);
+      const weight =
+        Math.exp(
+          -((Math.abs(x) - 0.59) ** 2 / 0.073 + (y + 0.37) ** 2 / 0.045),
+        ) * Math.max(0, z);
+      if (weight > 0.001) cheeks.push({ i, x, y, z, weight });
+    }
+  }
+  const eyes = [],
     brows = [];
   for (const s of [-1, 1]) {
     oval(head, hair, s * 0.082, 0.039, -0.009, 0.012, 0.047, 0.046);
     oval(head, skin, s * 0.087, -0.012, 0, 0.014, 0.026, 0.016);
     oval(head, warm, s * 0.094, -0.012, 0.007, 0.007, 0.017, 0.011);
     if (!close) continue;
-    const cheek = oval(
-      head,
-      skin,
-      s * 0.045,
-      -0.034,
-      0.064,
-      0.029,
-      0.026,
-      0.021,
-    );
-    cheeks.push(cheek);
     const socket = group(head, s * 0.032, 0.002, 0.091);
     socket.rotation.y = s * 0.3;
     const lid = group(socket);
@@ -146,10 +148,17 @@ export function portrait(head, id, { assets, group, color, mesh, oval, skin }) {
     }
     for (const brow of brows)
       brow.position.y = 0.023 + (id === "face-brow" ? 0.012 * t : 0);
-    for (const cheek of cheeks) {
-      cheek.position.y = -0.034 + 0.008 * smile - 0.009 * air;
-      cheek.scale.x = 0.029 + 0.008 * air;
-      cheek.scale.z = 0.021 + 0.013 * air + 0.006 * smile;
+    if (id === "face-cheek" || id === "face-smile") {
+      for (const { i, x, y, z, weight } of cheeks) {
+        vertices.setXYZ(
+          i,
+          x * (1 + 0.33 * air * weight),
+          y + 0.06 * smile * weight,
+          z + weight * (0.2 * air + 0.048 * smile),
+        );
+      }
+      vertices.needsUpdate = true;
+      geometry.computeVertexNormals();
     }
     for (const { r, segment } of mouth) {
       segment.position.set(

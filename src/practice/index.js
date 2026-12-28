@@ -1,4 +1,6 @@
-import { moves, features, front, isHold, visible } from "./features.js";
+import { animate, playback } from "../trainer/demo.js";
+import { controls, player } from "../trainer/player.js";
+import { moves, observePose, isHold } from "./features.js";
 import { session } from "./recognition.js";
 import { camera } from "./camera.js";
 import "./style.css";
@@ -26,6 +28,7 @@ export function practice(root, initial) {
    )
    .join("")}</select></label>
  <p class="practice-cue"></p>
+ <details class="practice-demo"><summary>View 3D demonstration</summary><div></div></details>
  <div class="practice-readout"><strong>0</strong><span></span></div>
  <p role="status"></p>
  <button class="primary">Start camera</button>
@@ -39,6 +42,18 @@ export function practice(root, initial) {
     canvas = root.querySelector("canvas"),
     number = root.querySelector(".practice-readout strong"),
     placeholder = root.querySelector(".practice-preview span");
+  const demo = root.querySelector(".practice-demo");
+  function preview() {
+    const body = demo.lastElementChild;
+    body.replaceChildren();
+    if (!demo.open) return;
+    const id = select.value;
+    body.innerHTML = `<div class="stage"><canvas width="720" height="620" aria-label="${moves[id][0]}"></canvas>${isHold(id) ? "" : playback}${controls}</div>`;
+    const draw = player(body, id);
+    if (isHold(id)) draw(1);
+    else animate(body, draw);
+  }
+  demo.ontoggle = preview;
   let controller;
   function stop(message = "Camera stopped. Start again for a new set.") {
     controller?.abort();
@@ -51,6 +66,7 @@ export function practice(root, initial) {
   function reset() {
     stop("Start when you’re ready.");
     const id = select.value;
+    preview();
     number.textContent = "0";
     root.querySelector(".practice-readout span").textContent = isHold(id)
       ? "seconds held"
@@ -81,11 +97,7 @@ export function practice(root, initial) {
     function observe(points, time) {
       placeholder.hidden = true;
       video.hidden = canvas.hidden = false;
-      const x =
-        id === "split" &&
-        ![23, 24, 25, 26, 27, 28].every((i) => visible(points[i]))
-          ? null
-          : features(points, front(id));
+      const x = observePose(id, points);
       const spread =
         x && id === "jack"
           ? Math.abs(points[27].x - points[28].x) /

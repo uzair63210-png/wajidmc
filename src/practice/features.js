@@ -1,5 +1,5 @@
 import { angle } from "../tracking/movement.js";
-export const schema = "ascend-window-3";
+export const schema = "ascend-window-4";
 export const moves = {
   squat: [
     "Squats",
@@ -101,6 +101,36 @@ export const moves = {
     "Chest & triceps",
     "Side view. Hinge forward with elbows bent and upper arms beside your torso. Straighten both elbows behind you and slowly bend them again.",
   ],
+  calf: [
+    "Standing calf raise",
+    "Legs & glutes",
+    "Side view, shoes and floor visible. Stand with feet flat, rise onto the balls of both feet, pause and lower your heels. Use support for balance.",
+  ],
+  hamcurl: [
+    "Prone hamstring curl",
+    "Legs & glutes",
+    "Side view. Lie face down with arms forward. Bend both knees to bring your heels toward your glutes while keeping your hips down, then lower slowly.",
+  ],
+  abduction: [
+    "Standing side leg raise",
+    "Legs & glutes",
+    "Face forward. Keep one foot planted. Lift your other leg to the side without leaning, then return. Use support if needed and switch legs between sets.",
+  ],
+  sidebend: [
+    "Standing side bend",
+    "Core",
+    "Face forward with feet planted and arms down. Slide one hand toward the outside of your knee, then return upright. Stay within comfortable range.",
+  ],
+  donkey: [
+    "Donkey kick",
+    "Legs & glutes",
+    "Side view, both legs visible. Start on hands and knees. Keeping one knee bent, raise that thigh toward horizontal and return without arching your back.",
+  ],
+  superman: [
+    "Superman hold",
+    "Static holds",
+    "Side view. Lie face down, arms overhead. Gently lift your arms and legs a little and hold while breathing. Avoid forcing the range.",
+  ],
   boat: [
     "Boat hold",
     "Static holds",
@@ -129,7 +159,16 @@ export const moves = {
 };
 export const isHold = (id) => moves[id]?.[1] === "Static holds";
 export const front = (id) =>
-  ["tee", "jack", "press", "raise", "lat", "upright"].includes(id);
+  [
+    "tee",
+    "jack",
+    "press",
+    "raise",
+    "lat",
+    "upright",
+    "abduction",
+    "sidebend",
+  ].includes(id);
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const visible = (p) => p && p.visibility >= 0.6 && p.inside;
 // Pixels avoid aspect-ratio distortion. Average reliable sides for frontal movements.
@@ -165,6 +204,26 @@ export function features(points, both = false) {
   );
   // Split squats require both knees, even though seen from the side.
   v.push(vectors.length === 2 ? Math.abs(vectors[0][0] - vectors[1][0]) : 0);
+  // In side view, a planted toe with the heel rising distinguishes calf
+  // raises from ordinary standing. Exclude feet seen end-on or occluded.
+  const slopes = [];
+  if (!both && v[3] > 0.78 && v[0] > 0.78) {
+    for (const side of [0, 1]) {
+      const heel = points[29 + side],
+        toe = points[31 + side];
+      if (!visible(heel) || !visible(toe)) continue;
+      const foot = distance(heel, toe);
+      if (foot >= 6) slopes.push((toe.y - heel.y) / foot);
+    }
+  }
+  v.push(slopes.length ? slopes.reduce((a, b) => a + b, 0) / slopes.length : 0);
+  // Frontal side bends and unilateral leg work are lost by averaging alone.
+  v.push(
+    both
+      ? Math.abs(points[11].y - points[12].y) / distance(points[11], points[12])
+      : 0,
+  );
+  v.push(vectors.length === 2 ? Math.abs(vectors[0][6] - vectors[1][6]) : 0);
   return v.every(Number.isFinite) ? v : null;
 }
 export function summarize(frames) {
@@ -190,4 +249,23 @@ export function predict(model, frames) {
     .sort((a, b) => a.d - b.d);
   const [best, next] = ranked;
   return best.d > best.radius || best.d > next.d * 0.95 ? "unknown" : best.id;
+}
+
+// Check the landmarks required by each unilateral or foot-dependent move.
+export function observePose(id, points) {
+  if (
+    ["split", "donkey"].includes(id) &&
+    ![23, 24, 25, 26, 27, 28].every((i) => visible(points[i]))
+  )
+    return null;
+  if (
+    id === "calf" &&
+    ![0, 1].some((side) => {
+      const heel = points[29 + side],
+        toe = points[31 + side];
+      return visible(heel) && visible(toe) && distance(heel, toe) >= 6;
+    })
+  )
+    return null;
+  return features(points, front(id));
 }

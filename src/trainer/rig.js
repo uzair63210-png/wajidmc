@@ -1,3 +1,11 @@
+import {
+  practiceArms,
+  practiceBody,
+  floor,
+  seat,
+  cameraAngles,
+  highlights,
+} from "./rig/practice.js";
 import { anatomy } from "./rig/muscles.js";
 import { portrait } from "./rig/portrait.js";
 import {
@@ -19,6 +27,7 @@ import { arms, posture, UP } from "./rig/pose.js";
 
 const v = (...xyz) => new Vector3(...xyz);
 const views = {
+  ...cameraAngles,
   squat: 1.04,
   chair: 1.15,
   push: 1.28,
@@ -84,7 +93,9 @@ export function createRig(canvas, id) {
   light(3, 5, 4, 0xfff5ed, 2.45);
   light(-3, 2, -3, 0x62d6ff, 3.5);
   const world = group(scene);
-  const stageRadius = id === "push" ? 1.19 : 0.79;
+  const low = floor.includes(id),
+    seated = seat.includes(id);
+  const stageRadius = low || seated ? 1.19 : 0.79;
   rod(world, black, 0, -0.03, 0, stageRadius, 0.052);
   for (const [radius, mat] of [
     [stageRadius - 0.02, blue],
@@ -129,6 +140,7 @@ export function createRig(canvas, id) {
   const push = id === "push";
   const shoulderWork = id === "jack" || id === "raise";
   const emphasis = {
+    ...highlights,
     push: ["chest", "triceps"],
     squat: ["quadriceps", "glutes"],
     chair: ["quadriceps", "glutes"],
@@ -144,6 +156,46 @@ export function createRig(canvas, id) {
     for (const s of [-1, 1]) {
       box(world, ice, s * 0.221, 0.19, -0.247, 0.028, 0.38, 0.03);
       box(world, ice, s * 0.221, 0.394, -0.625, 0.028, 0.788, 0.03);
+    }
+  }
+  if (seated) {
+    box(world, blue, 0, 0.392, -0.255, 0.465, 0.046, 0.48);
+    box(world, rubber, 0, 0.19, -0.255, 0.148, 0.38, 0.15);
+    box(world, ice, 0, 0.02, -0.255, 0.55, 0.04, 0.34);
+    if (id === "seated")
+      box(world, rubber, 0, 0.326, 0.616, 0.45, 0.318, 0.06).rotation.x = -0.29;
+  }
+  if (id === "wall") box(world, rubber, 0, 0.65, -0.476, 0.75, 1.3, 0.035);
+  if (low) box(world, rubber, 0, 0.004, 0, 0.696, 0.008, 2.08);
+  const bar = ["lat", "straight", "upright", "hinge", "seated"].includes(id)
+    ? group(world)
+    : null;
+  let cable, anchor;
+  if (bar) {
+    const width = id === "lat" ? 1.12 : id === "hinge" ? 0.996 : 0.77;
+    rod(bar, ice, 0, 0, 0, 0.017, width).rotation.z = Math.PI / 2;
+    for (const side of [-1, 1]) {
+      rod(
+        bar,
+        blue,
+        side * (width / 2 - 0.055),
+        0,
+        0,
+        0.026,
+        0.097,
+      ).rotation.z = Math.PI / 2;
+      if (id === "hinge")
+        rod(bar, black, side * 0.423, 0, 0, 0.154, 0.07).rotation.z =
+          Math.PI / 2;
+    }
+    if (id !== "hinge" && id !== "upright") {
+      cable = rod(world, cyan, 0, 0, 0, 0.006, 1);
+      anchor =
+        id === "lat"
+          ? v(0, 2.34, -0.013)
+          : id === "straight"
+            ? v(0, 2.37, 0.94)
+            : v(0, 0.837, 1.12);
     }
   }
   function half(s) {
@@ -164,10 +216,21 @@ export function createRig(canvas, id) {
     rod(forearm, blue, 0, 0.259, 0, 0.043, 0.047);
     oval(hand, skin, 0, 0, 0, 0.049, 0.057, 0.051);
     if (push) oval(hand, rubber, 0, -0.036, 0.039, 0.049, 0.03, 0.083);
-    if (id === "curl" || id === "raise") {
+    if (
+      [
+        "curl",
+        "raise",
+        "row",
+        "floorpress",
+        "overhead",
+        "kickback",
+        "press",
+      ].includes(id)
+    ) {
       const weight = group(hand);
       weight.rotation.z = Math.PI / 2;
-      if (id === "raise") weight.rotation.y = Math.PI / 2;
+      if (["row", "raise", "overhead", "kickback"].includes(id))
+        weight.rotation.y = Math.PI / 2;
       rod(weight, ice, 0, 0, 0, 0.015, 0.244);
       for (const d of [-1, 1]) {
         rod(weight, black, 0, 0.106 * d, 0, 0.079, 0.06);
@@ -177,19 +240,34 @@ export function createRig(canvas, id) {
     }
     const band = id === "band" ? rod(world, cyan, 0, 0, 0, 0.008, 1) : null;
     return function pose(t, body, female) {
-      const { stance, ankle, knee, hip, footAngle } = body;
+      const { stance, hip } = body;
+      const { ankle, knee, footAngle, arc = 0 } = body.legFor?.(s) ?? body;
       const hipX = s * (female ? 0.114 : 0.102);
-      const a = ankle.clone().setX(s * stance);
-      const k = knee.clone().setX(0.5 * (hipX + s * stance));
+      const a = ankle.clone().setX(s * stance + ankle.x);
+      const k = knee.clone().setX(0.5 * (hipX + s * stance) + knee.x);
       const h = hip.clone().setX(hipX);
       foot.position.copy(a);
       foot.rotation.x = footAngle;
+      foot.rotation.z = arc;
       connect(leg, a, k);
       connect(thigh, k, h);
       const shoulder = v(s * (female ? 0.19 : 0.225), 0.54, 0)
         .applyQuaternion(trunk.quaternion)
         .add(hip);
-      const { elbow, wrist } = arms(id, t, s, shoulder);
+      const { elbow, wrist } =
+        practiceArms(id, t, s, shoulder) ?? arms(id, t, s, shoulder);
+      if (s === 1 && bar) {
+        const midpoint = wrist.clone().setX(0);
+        bar.position.copy(midpoint);
+        if (cable) {
+          cable.position.lerpVectors(midpoint, anchor, 0.5);
+          cable.scale.y = midpoint.distanceTo(anchor);
+          cable.quaternion.setFromUnitVectors(
+            UP,
+            midpoint.sub(anchor).normalize(),
+          );
+        }
+      }
       connect(upper, shoulder, elbow);
       connect(forearm, elbow, wrist);
       hand.position.copy(wrist);
@@ -219,28 +297,54 @@ export function createRig(canvas, id) {
       muscles = [],
     } = {},
   ) {
-    const pose = posture(id, t);
-    const center = close ? 1.672 : push ? 0.433 : id === "jack" ? 1.08 : 0.944;
+    const pose = practiceBody(id, t) ?? posture(id, t);
+    const tall = ["press", "overhead", "jack"].includes(id);
+    const center = close
+      ? 1.672
+      : low
+        ? id === "legraise"
+          ? 0.49
+          : 0.433
+        : tall
+          ? 1.08
+          : seated || id === "wall"
+            ? 0.72
+            : 0.944;
     const aspect = canvas.width / canvas.height;
     const span = close
       ? 0.172 / zoom
       : Math.max(
-          push ? 0.79 : id === "jack" ? 1.24 : 1.066,
-          (push || shoulderWork ? 1.17 : 0.77) / aspect,
+          low
+            ? 0.7
+            : tall
+              ? 1.24
+              : seated || id === "wall"
+                ? id === "lat"
+                  ? 0.966
+                  : 0.88
+                : 1.066,
+          (low || shoulderWork || id === "tee" || id === "straight"
+            ? 1.19
+            : 0.86) / aspect,
         ) / zoom;
     camera.left = -span * aspect;
     camera.right = span * aspect;
     camera.top = span;
     camera.bottom = -span;
     camera.updateProjectionMatrix();
-    camera.position.set(0, center + (close ? 0 : push ? 0.93 : 0.43), 5);
+    camera.position.set(0, center + (close ? 0 : low ? 0.93 : 0.43), 5);
     camera.lookAt(0, center, 0);
     world.rotation.y = (views[id] ?? 0) + rotation;
     active.color.setHex(warning ? 0xff1739 : 0xff702c);
     active.emissive.copy(active.color);
     trunk.position.copy(pose.hip);
     trunk.rotation.x = pose.pitch;
-    head.rotation.x = push ? -0.15 : -pose.pitch * 0.65;
+    trunk.rotation.z = pose.roll ?? 0;
+    head.rotation.x = low
+      ? id === "crunch"
+        ? 0.18 * t
+        : 0
+      : -pose.pitch * 0.4;
     torso.scale.x = female ? 0.84 : 1;
     animateFace(t, female);
     atlas.select(emphasis[id] ?? muscles);

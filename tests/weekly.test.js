@@ -147,3 +147,40 @@ test("new limitations immediately remove exercises from remaining days", () => {
   advance(s, start + 7);
   assert.equal(s.level, 4);
 });
+
+test("balanced templates rotate groups and obey restrictions on consecutive days", async () => {
+  const { groupOf, accessories } =
+    await import("../src/planner/accessories.js");
+  const { lessons } = await import("../src/trainer/library.js");
+  const { restrictions } = await import("../src/planner/schedule.js");
+  const library = [...lessons, ...accessories];
+  const avoid = restrictions["Wrist loading"];
+  const week = buildWeek(
+    start,
+    { ...defaults, focus: "Balanced", days: [0, 1, 2, 4], avoid },
+    [],
+  );
+  let last = [];
+  for (const { items } of week) {
+    const groups = items.map((item) => {
+      const l = library.find((x) => x.id === item.id);
+      assert.ok(!l.gear && !avoid.includes(l.id));
+      return groupOf(l);
+    });
+    assert.equal(groups.length, new Set(groups).size);
+    assert.ok(groups.every((g) => !last.includes(g)));
+    last = groups;
+  }
+  const back = buildWeek(
+    start,
+    { ...defaults, focus: "Back", minutes: 10, gear: ["Resistance band"] },
+    [],
+  );
+  assert.ok(back[0].items.some((x) => x.id === "ascend-seated-band-row"));
+  const balanced = buildWeek(start, { ...defaults, focus: "Balanced" }, []);
+  const groups = balanced.flatMap((d) =>
+    d.items.map((item) => groupOf(library.find((l) => l.id === item.id))),
+  );
+  for (const group of ["Core", "Back", "Upper body", "Lower body"])
+    assert.ok(groups.includes(group));
+});
