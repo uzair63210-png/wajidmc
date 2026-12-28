@@ -7,6 +7,8 @@ import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "./style.css";
+import { diet } from "./nutrition/view.js";
+import { practice } from "./practice/index.js";
 import {
   createIcons,
   LayoutDashboard,
@@ -26,6 +28,7 @@ import {
   Camera,
   Dumbbell,
   CalendarDays,
+  Utensils,
 } from "lucide";
 import {
   advance,
@@ -58,6 +61,7 @@ const icons = {
   Camera,
   Dumbbell,
   CalendarDays,
+  Utensils,
 };
 import { icon, dashboard, badge, dateLabel } from "./dashboard.js";
 const main = document.querySelector("main"),
@@ -68,7 +72,10 @@ const state = JSON.parse(localStorage.getItem(key)) ?? fresh();
 let page = 0,
   session;
 const save = () => localStorage.setItem(key, JSON.stringify(state));
+let leavePractice;
 function render(guide) {
+  leavePractice?.();
+  leavePractice = undefined;
   save();
   profile.title = state.name;
   profile.textContent = state.name.slice(0, 1).toUpperCase();
@@ -78,13 +85,22 @@ function render(guide) {
     "Ranks",
     "Trainer",
     "Plan",
+    "Diet",
   ]
     .map(
       (title, i) =>
-        `<button data-page="${i}" class="${page === i ? "selected" : ""}">${icon(["layout-dashboard", "history", "trophy", "dumbbell", "calendar-days"][i])}${title}</button>`,
+        `<button data-page="${i}" class="${(page === 6 ? 3 : page) === i ? "selected" : ""}">${icon(["layout-dashboard", "history", "trophy", "dumbbell", "calendar-days", "utensils"][i])}${title}</button>`,
     )
     .join("");
-  if (page === 4)
+  if (page === 6) {
+    leavePractice = practice(main);
+    const back = document.createElement("button");
+    back.dataset.page = "3";
+    back.className = "directory";
+    back.textContent = "Back to trainer";
+    main.prepend(back);
+  } else if (page === 5) diet(main);
+  else if (page === 4)
     planner(main, state, save, (id) => {
       page = 3;
       render(id);

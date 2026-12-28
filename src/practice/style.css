@@ -1,0 +1,58 @@
+.practice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  align-items: center;
+  gap: 24px;
+}
+.practice select {
+  width: 100%;
+  margin-top: 8px;
+}
+.practice-preview {
+  background: radial-gradient(ellipse at center, #183361, #080f20);
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4/3;
+  border-radius: 14px;
+  color: #9daac0;
+  overflow: hidden;
+}
+.practice-preview canvas,
+.practice-preview video {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  height: 100%;
+  width: 100%;
+}
+.practice-preview [hidden] {
+  display: none;
+}
+.practice .practice-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.practice-readout strong {
+  font: italic 700 60px "Barlow Condensed";
+  color: #81c5ff;
+}
+.practice [role="status"] {
+  min-height: 3.2em;
+  color: #b4d6ff;
+}
+@media (max-width: 700px) {
+  .practice-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .practice label,
+  .practice p {
+    margin: 10px 0;
+  }
+  .practice-preview {
+    max-height: 34vh;
+    width: 100%;
+  }
+}

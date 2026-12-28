@@ -41,3 +41,20 @@ Trainer includes a searchable directory of 895 text guides imported from [Free E
 Eight original Three.js demonstrations use a joint rig with highlighted muscle groups and optional equipment. Switch avatars, rotate, zoom or play at half speed. Without WebGL2 the 2D demonstrations remain available. Three movements (squats, push-ups, jumping jacks) support live camera practice. Pose estimates drive the demonstration and rule-based cues for partial motion, hip alignment and arm height. Speech depends on browser support. The camera cannot judge all technique errors. No custom classifier has been validated on real users. See [training notes](training/README.md) for the separate offline model pipeline.
 
 Run `npm test` for progression and pose checks. With the production preview running on localhost:4173, use `node tests/plan-browser.mjs` for the planner, avatar controls and catalog, and `node tests/browser.mjs` for simulated camera access and denial.
+
+## Local camera practice
+
+Choose **Trainer → Camera practice** for six counted exercises (squats, push-ups, jumping jacks, curls, shoulder presses and lateral raises) and three timed holds (forearm plank, wall sit and T hold). The bundled movement classifier runs on MediaPipe pose features. It was trained on simulated motion, so treat it as experimental. It does not verify equipment, assess safety or award XP. See [training and evaluation](training/recognition/README.md) for reproducible training, limitations and test results.
+
+## Diet and food recognition
+
+Open **Diet → Add meal** to capture or upload a photo, confirm a dish suggestion, then enter the recipe. Choose a prepared food or add individual ingredients and quantities. The selected portion equals the recipe total multiplied by servings eaten divided by servings made. Nutrition estimates include calories, protein, carbohydrates, fat, fiber, total sugars, saturated fat, sodium, potassium, calcium, iron, cholesterol and vitamin C. Unknown nutrient values stay unknown in totals. Use **Daily targets** to set optional intake goals.
+
+All inference runs in the browser. The site serves the local model, runtime and reference database as static assets. No API key or external inference endpoint is needed. The diary stores food IDs, serving quantities, names and goals in localStorage on the current browser. Camera frames and photos are not stored in the diary. Recognition suggests a possible dish, not its weight, preparation method or exact ingredients.
+
+### Sources
+
+- [Google AIY Food Classifier V1](https://www.kaggle.com/models/google/aiy/TfLite/vision-classifier-food-v1) version 1, Apache 2.0. The bundled unmodified 1.tflite is renamed food.tflite, SHA-256 03dd6d9129501f97be00775d9e17b5d9ad13be730149352adb8f4ca953b7a650. License in public/nutrition/LICENSE.txt.
+- [USDA FoodData Central SR Legacy, April 2018](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip), public domain. The source zip SHA-256 is b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0. Rebuild 7,793 entries with complete energy and macronutrients using `python3 scripts/foods.py path/to/download.zip` at the project root. Retain the bundled reference IDs for existing diary entries.
+
+Run `node tests/diet-browser.mjs path/to/food.jpg` against the production preview on port 4173 for a local recognition and diary test. Run `node tests/practice-browser.mjs` to test the practice camera separately with a simulated stream.

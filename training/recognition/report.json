@@ -1,0 +1,43 @@
+{
+  "schema": "ascend-window-1",
+  "source": "simulated pose sequences",
+  "trainProfiles": 80,
+  "testProfiles": 20,
+  "train": 4800,
+  "test": 1200,
+  "correct": 1193,
+  "summary": {
+    "squat": {
+      "squat": 120
+    },
+    "push": {
+      "push": 120
+    },
+    "jack": {
+      "raise": 6,
+      "jack": 113,
+      "unknown": 1
+    },
+    "curl": {
+      "curl": 120
+    },
+    "press": {
+      "press": 120
+    },
+    "raise": {
+      "raise": 120
+    },
+    "plank": {
+      "plank": 120
+    },
+    "wall": {
+      "wall": 120
+    },
+    "tee": {
+      "tee": 120
+    },
+    "idle": {
+      "idle": 120
+    }
+  }
+}

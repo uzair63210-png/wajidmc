@@ -8,8 +8,10 @@ const gearLabel = (l) => l.gear || "Bodyweight";
 export function trainer(root, state, save, workout, initial) {
   let selected = lessons.find((l) => l.id === initial) ?? lessons[0],
     showAll = Boolean(initial);
+  const practiceButton =
+    '<button id="practice" class="directory" data-page="6">Camera practice · Reps & holds</button>';
   function setup() {
-    root.innerHTML = `<article class="setup"><div class="eyebrow">TRAINER SETUP</div><h2>What equipment do you have?</h2>
+    root.innerHTML = `${practiceButton}<article class="setup"><div class="eyebrow">TRAINER SETUP</div><h2>What equipment do you have?</h2>
  <p>Pick everything available today. Bodyweight exercises are always included.</p>
  <form>${equipment.map((g) => `<label><input type="checkbox" value="${g}" ${state.gear?.includes(g) ? "checked" : ""}> ${g}</label>`).join("")}
  <button class="primary">Show my exercises</button><button type="button" class="plain">No equipment · Bodyweight only</button></form></article>`;
@@ -37,7 +39,7 @@ export function trainer(root, state, save, workout, initial) {
    .filter((g) => equipment.includes(g))
    .map((g) => " · " + g)
    .join("")}</p>
- <button class="directory" id="directory">Search 895 exercise guides</button><div class="studio"><article class="library"><button class="link" id="filter">${showAll ? "Show my exercises" : "Browse all exercises"}</button>
+ <div class="training-links">${practiceButton}<button class="directory" id="directory">Search 895 exercise guides</button></div><div class="studio"><article class="library"><button class="link" id="filter">${showAll ? "Show my exercises" : "Browse all exercises"}</button>
  <div class="choices">${list.map((l) => `<button aria-pressed="${l === selected}"><strong>${l.name}</strong><small>${gearLabel(l)}</small></button>`).join("")}</div></article>
  <article class="lesson"></article></div>`;
     root.querySelector("#directory").onclick = () => catalog(root, library);

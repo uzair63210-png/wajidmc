@@ -1,0 +1,240 @@
+header nav {
+  gap: clamp(14px, 2vw, 28px);
+  margin-right: 0;
+}
+.diet {
+  max-width: 840px;
+  margin: auto;
+}
+.diet article {
+  margin-bottom: 18px;
+}
+.dates,
+.photo-actions,
+.suggestions,
+.ingredient > div,
+.entry,
+.training-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dates {
+  margin: 18px auto;
+  justify-content: center;
+  font-size: 14px;
+}
+.dates button {
+  background: #16243c;
+  border: 1px solid #293c60;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  font-size: 22px;
+}
+.dates button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.overview,
+.photo-box {
+  background: linear-gradient(130deg, #152e5c, #0c162a 74%);
+  border: 1px solid #284476;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.metrics > div {
+  padding: 14px;
+  border-radius: 13px;
+  background: #07132780;
+  border-top: 2px solid #53aaff;
+}
+.metrics > div:nth-child(2) {
+  border-color: #46d6bf;
+}
+.metrics > div:nth-child(3) {
+  border-color: #fdac63;
+}
+.metrics > div:last-child {
+  border-color: #ab97f7;
+}
+.metrics strong {
+  font: 700 28px "Barlow Condensed";
+}
+.micro summary {
+  font-size: 14px;
+  color: var(--blue);
+  cursor: pointer;
+}
+.micro .line {
+  border-bottom: 1px solid #263558;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.micro small {
+  margin-top: 14px;
+}
+.diet .add,
+.photo-actions button,
+.suggestions button {
+  font-size: 14px;
+  border-radius: 9px;
+  background: #215cce;
+  padding: 10px 16px;
+}
+.diet .add:hover,
+.photo-actions button:hover {
+  background: #2a72ea;
+  color: white;
+}
+.empty {
+  text-align: center;
+  padding: 25px 0 10px;
+}
+.empty button {
+  max-width: 270px;
+  margin: 0 auto;
+}
+.entry,
+.ingredient {
+  border-top: 1px solid #25324b;
+  padding: 16px 0;
+  margin-top: 12px;
+}
+.entry {
+  justify-content: space-between;
+}
+.entry button:first-child {
+  display: block;
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.entry .link {
+  flex: none;
+}
+.photo-box {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 18px;
+  border-radius: 15px;
+  margin: 20px auto 10px;
+}
+.photo-box img {
+  width: 152px;
+  border-radius: 12px;
+}
+.photo-box p {
+  margin: 4px 0 14px;
+}
+.photo-actions button:last-child,
+.suggestions button {
+  background: #223959;
+}
+.suggestions {
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.suggestions [aria-pressed="true"] {
+  outline: 2px solid #72baff;
+}
+.ingredient {
+  font-size: 14px;
+}
+.ingredient > div {
+  margin: 10px 0;
+}
+.ingredient input {
+  width: 24%;
+  margin: 0;
+}
+.ingredient select {
+  flex: 1;
+}
+.matches {
+  max-height: 255px;
+  overflow: auto;
+  color: #baceee;
+  font-size: 14px;
+}
+.matches button {
+  padding: 13px 6px;
+  text-align: left;
+  border-bottom: 1px solid #26354b;
+  width: 100%;
+}
+.yields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.recipe .primary:disabled {
+  background: #26354b;
+}
+.recipe label {
+  font-size: 14px;
+}
+.recipe form {
+  margin-top: 15px;
+}
+#estimate {
+  margin-bottom: 18px;
+}
+@media (min-width: 701px) and (max-width: 940px) {
+  header nav button {
+    flex-direction: column;
+    justify-content: center;
+    font-size: 12px;
+  }
+}
+@media (max-width: 700px) {
+  header nav {
+    gap: 0;
+  }
+  header nav button {
+    font-size: 10px;
+    padding: 0;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metrics > div {
+    padding: 10px;
+  }
+  .metrics strong {
+    font-size: 24px;
+  }
+  .photo-box {
+    flex-direction: column;
+    align-items: start;
+    padding: 13px;
+  }
+  .photo-box img {
+    width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+  }
+  .photo-actions button,
+  .suggestions button {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .training-links {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0;
+  }
+  .diet .ingredient > div {
+    gap: 6px;
+  }
+  .diet .ingredient input,
+  .diet .ingredient select {
+    padding: 9px;
+  }
+}
